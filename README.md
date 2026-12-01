@@ -114,7 +114,8 @@ casos individuais **não** são agrupados nem classificados.
 
 Etapas: padronização → **filtro de ruído com HDBSCAN** (remove 13 unidades
 atípicas) → PCA nas **49 unidades restantes** (82% das notificações) → K-Means
-e DBSCAN no espaço PCA → gráficos, sem as unidades atípicas.
+e DBSCAN no espaço PCA → gráficos sem as unidades atípicas (só o gráfico do
+HDBSCAN as mostra, para identificar quais foram removidas).
 
 ### Variáveis
 
@@ -174,8 +175,15 @@ que não pertenciam a nenhum grupo.
   z-score): 5 têm crescimento extremo em 2024–25 (z ≥ 3), 4 têm abrangência
   territorial muito concentrada (z ≤ −2,5), 2 têm proporção de chikungunya muito
   alta e 2 têm taxa de hospitalização fora do padrão.
-- A lista das atípicas fica em `hdbscan.unidades_atipicas` no JSON e no CSV
+- Unidades atípicas (CNES): 0000396, 0000655, 0000671, 0000779, 2517132,
+  2517140, 2752824, 3374599, 6468918, 6488315, 7563736, 7890370 e 9384324.
+  A lista também fica em `hdbscan.unidades_atipicas` no JSON e no CSV
   (`cluster_hdbscan = −1`).
+- O gráfico `08_hdbscan_clusters_pca` mostra quais unidades foram removidas.
+  Cada atípica aparece como um "×" cinza. A PCA é ajustada sem elas, então as
+  atípicas são apenas projetadas em PC1 × PC2. Algumas aparecem no meio dos
+  clusters porque o HDBSCAN as identifica no espaço completo das 6 variáveis,
+  e PC1 × PC2 mostra só 55% da variância.
 
 ### Redução de dimensionalidade
 
@@ -202,11 +210,16 @@ primeiros; por isso alguns clusters parecem se sobrepor. A variância e as
 cargas de todos os componentes ficam em `metricas_clusterizacao.json`
 (`pca.variancia_por_componente` e `pca.cargas`).
 
+Na legenda do gráfico `07_kmeans_clusters_pca`, cada cluster é identificado só
+pelo número ("Cluster 1" a "Cluster 5"). O perfil de cada cluster está na
+tabela de resultados abaixo.
+
 No gráfico `10_tsne_clusters`, os eixos (dimensões 1 e 2 do t-SNE) **não
 correspondem a variáveis**: o t-SNE só posiciona perto as unidades parecidas.
 Por isso ele serve apenas para visualizar a separação dos clusters.
 
-Nenhum dos gráficos mostra as 13 unidades atípicas.
+Os gráficos `06`, `07` e `10` não mostram as 13 unidades atípicas. O `08` as
+mostra apenas para identificar quais foram removidas pelo filtro.
 
 ### Algoritmos e escolha de parâmetros
 
@@ -272,7 +285,7 @@ atípicas, e os perfis completos ficam em `metricas_clusterizacao.json`.
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN e coordenadas PCA e t-SNE por unidade. As atípicas têm `cluster_hdbscan = −1` e `cluster_kmeans = −1`, sem coordenadas PCA/t-SNE |
+| `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN e coordenadas PCA e t-SNE por unidade. As atípicas têm `cluster_hdbscan = −1` e `cluster_kmeans = −1`, PC1/PC2 apenas projetados (a PCA é ajustada sem elas) e nenhuma coordenada t-SNE |
 | `metricas_clusterizacao.json` | Relatório completo: variáveis, pré-processamento, buscas de parâmetros, comparações e perfis dos clusters |
 | `graficos/*.png` | Gráficos numerados na ordem da análise |
 

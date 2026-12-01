@@ -2,7 +2,8 @@
 
 Os arquivos são numerados na ordem da análise: K-Means → HDBSCAN/DBSCAN →
 visualização. As unidades atípicas (ruído do HDBSCAN, removido antes da PCA)
-não aparecem em nenhum gráfico; os eixos da PCA são apenas PC1 e PC2.
+só aparecem no gráfico do HDBSCAN, marcadas e projetadas em PC1 × PC2 para
+mostrar quais foram removidas; os eixos da PCA são apenas PC1 e PC2.
 """
 
 from __future__ import annotations
@@ -63,22 +64,37 @@ def _rotulo_pc(resultado: ResultadoClusterizacao, indice: int) -> str:
 
 
 def _dispersao(resultado: ResultadoClusterizacao, algoritmo: str, x: str, y: str,
-               titulo: str, rotulo_x: str, rotulo_y: str, destino: Path) -> Path:
-    """Uma cor por cluster, todos no mesmo gráfico, sem as unidades atípicas."""
+               titulo: str, rotulo_x: str, rotulo_y: str, destino: Path,
+               mostrar_atipicas: bool = False, so_identificador: bool = False) -> Path:
+    """Uma cor por cluster, todos no mesmo gráfico.
+
+    As unidades atípicas ficam de fora, exceto com ``mostrar_atipicas``: aí
+    aparecem como "×" cinza. Com ``so_identificador`` a legenda traz só o
+    número de cada cluster ("Cluster 1"), sem o nome descritivo.
+    """
     plt = _pyplot()
     perfil = resultado.perfil[resultado.validos]
+    atipicas = resultado.perfil[~resultado.validos]
     rotulos = perfil[f"cluster_{algoritmo}"]
     nomes = perfil[f"nome_cluster_{algoritmo}"]
-    n_atipicas = resultado.relatorio["n_unidades_atipicas"]
     figura, eixo = plt.subplots(figsize=(11, 7))
     for posicao, cluster in enumerate(sorted(rotulos.unique())):
         selecao = rotulos.eq(cluster)
+        rotulo = f"Cluster {cluster}" if so_identificador else f"{nomes[selecao].iloc[0]} ({selecao.sum()})"
         eixo.scatter(perfil.loc[selecao, x], perfil.loc[selecao, y], s=70, color=CORES[posicao % len(CORES)],
-                     edgecolors=SUPERFICIE, linewidths=1, zorder=3,
-                     label=f"{nomes[selecao].iloc[0]} ({selecao.sum()})")
+                     edgecolors=SUPERFICIE, linewidths=1, zorder=3, label=rotulo)
+    if mostrar_atipicas and not atipicas.empty:
+        subtitulo = (f"{len(perfil)} unidades nos clusters; {len(atipicas)} atípicas (×) removidas "
+                     f"pelo filtro antes da PCA e projetadas aqui só para identificação")
+        eixo.scatter(atipicas[x], atipicas[y], s=80, marker="X", color=TINTA_SECUNDARIA,
+                     edgecolors=SUPERFICIE, linewidths=.8, zorder=4,
+                     label=f"Atípicas, removidas pelo filtro ({len(atipicas)})")
+    else:
+        n_atipicas = resultado.relatorio["n_unidades_atipicas"]
+        subtitulo = f"{len(perfil)} unidades; {n_atipicas} atípicas removidas pelo HDBSCAN"
     eixo.set_title(titulo, pad=26)
-    eixo.text(0, 1.015, f"{len(perfil)} unidades; {n_atipicas} atípicas removidas pelo HDBSCAN",
-              transform=eixo.transAxes, ha="left", va="bottom", color=TINTA_SECUNDARIA)
+    eixo.text(0, 1.015, subtitulo, transform=eixo.transAxes, ha="left", va="bottom",
+              color=TINTA_SECUNDARIA)
     eixo.set(xlabel=rotulo_x, ylabel=rotulo_y)
     eixo.grid(True)
     eixo.legend(loc="upper left", bbox_to_anchor=(1.01, 1), borderaxespad=0)
@@ -133,12 +149,14 @@ def grafico_diagrama_silhueta(resultado: ResultadoClusterizacao, destino: Path) 
 
 def grafico_kmeans_pca(resultado: ResultadoClusterizacao, destino: Path) -> Path:
     return _dispersao(resultado, "kmeans", "pc1", "pc2", "Clusters do K-Means",
-                      _rotulo_pc(resultado, 0), _rotulo_pc(resultado, 1), destino)
+                      _rotulo_pc(resultado, 0), _rotulo_pc(resultado, 1), destino,
+                      so_identificador=True)
 
 
 def grafico_hdbscan_pca(resultado: ResultadoClusterizacao, destino: Path) -> Path:
-    return _dispersao(resultado, "hdbscan", "pc1", "pc2", "Clusters do HDBSCAN",
-                      _rotulo_pc(resultado, 0), _rotulo_pc(resultado, 1), destino)
+    return _dispersao(resultado, "hdbscan", "pc1", "pc2", "Clusters do HDBSCAN e unidades atípicas",
+                      _rotulo_pc(resultado, 0), _rotulo_pc(resultado, 1), destino,
+                      mostrar_atipicas=True)
 
 
 def grafico_k_distancia(resultado: ResultadoClusterizacao, destino: Path) -> Path:

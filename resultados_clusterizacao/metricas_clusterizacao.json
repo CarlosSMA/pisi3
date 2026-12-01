@@ -410,12 +410,12 @@
       "ari_entre_particoes": 1.0,
       "nota": "A silhueta tende a ser maior em menos dimensões; o ARI mostra se a partição encontrada no espaço PCA é a mesma do espaço completo."
     },
-    "visualizacao": "Dispersão em PC1 × PC2 e t-SNE 2D (perplexidade 15.0, apenas para visualização), ambos sem as unidades atípicas."
+    "visualizacao": "Dispersão em PC1 × PC2 e t-SNE 2D (perplexidade 15.0, apenas para visualização), sem as unidades atípicas. Só o gráfico do HDBSCAN mostra as atípicas, projetadas em PC1 × PC2 (a PCA é ajustada sem elas) para identificar quais foram removidas."
   },
   "kmeans": {
     "por_k": {
       "2": {
-        "inercia": 154.2477814855749,
+        "inercia": 154.24778148557488,
         "n_clusters": 2,
         "n_ruido": 0,
         "ruido_pct": 0.0,
@@ -444,7 +444,7 @@
         ]
       },
       "4": {
-        "inercia": 77.5600390987606,
+        "inercia": 77.56003909876063,
         "n_clusters": 4,
         "n_ruido": 0,
         "ruido_pct": 0.0,
@@ -477,7 +477,7 @@
         ]
       },
       "6": {
-        "inercia": 46.94194908788146,
+        "inercia": 46.94194908788147,
         "n_clusters": 6,
         "n_ruido": 0,
         "ruido_pct": 0.0,
@@ -495,7 +495,7 @@
         ]
       },
       "7": {
-        "inercia": 40.91706264635403,
+        "inercia": 40.91706264635404,
         "n_clusters": 7,
         "n_ruido": 0,
         "ruido_pct": 0.0,
@@ -514,7 +514,7 @@
         ]
       },
       "8": {
-        "inercia": 35.55475640300176,
+        "inercia": 35.554756403001754,
         "n_clusters": 8,
         "n_ruido": 0,
         "ruido_pct": 0.0,

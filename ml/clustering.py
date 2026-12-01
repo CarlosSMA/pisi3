@@ -573,11 +573,15 @@ def executar_clusterizacao(
     tsne = TSNE(n_components=2, perplexity=perplexidade, init="pca",
                 random_state=RANDOM_STATE).fit_transform(padronizado[validos])
 
+    # PC1 e PC2 de todas as unidades. A PCA foi ajustada sem as atípicas; elas
+    # são apenas projetadas, para serem identificadas no gráfico do HDBSCAN.
+    plano = pca.transform(padronizado)[:, :2]
+
     perfil = perfil.assign(
         cluster_kmeans=rotulos_kmeans,
         cluster_hdbscan=rotulos_hdbscan,
         prob_hdbscan=np.round(modelo_hdbscan.probabilities_, 4),
-        pc1=_expandir(componentes[:, 0], validos), pc2=_expandir(componentes[:, 1], validos),
+        pc1=plano[:, 0], pc2=plano[:, 1],
         tsne_1=_expandir(tsne[:, 0], validos), tsne_2=_expandir(tsne[:, 1], validos),
     )
 
@@ -673,7 +677,9 @@ def executar_clusterizacao(
             },
             "comparacao_espacos": comparar_espacos(padronizado[validos], componentes, k),
             "visualizacao": f"Dispersão em PC1 × PC2 e t-SNE 2D (perplexidade {perplexidade:.1f}, "
-                            f"apenas para visualização), ambos sem as unidades atípicas.",
+                            f"apenas para visualização), sem as unidades atípicas. Só o gráfico "
+                            f"do HDBSCAN mostra as atípicas, projetadas em PC1 × PC2 (a PCA é "
+                            f"ajustada sem elas) para identificar quais foram removidas.",
         },
         "kmeans": {**avaliacao_kmeans,
                    "por_k": {str(c): v for c, v in avaliacao_kmeans["por_k"].items()}},
