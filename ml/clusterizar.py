@@ -50,6 +50,8 @@ def main() -> None:
     resumo = {
         "unidades_agrupadas": relatorio["n_unidades_agrupadas"],
         "unidades_total": relatorio["n_unidades_total"],
+        "unidades_atipicas_hdbscan": relatorio["n_unidades_atipicas"],
+        "unidades_apos_filtro": relatorio["n_unidades_apos_filtro"],
         "pca": f"{relatorio['pca']['n_componentes']} componentes, "
                f"{relatorio['pca']['variancia_retida']:.1%} da variância",
         "comparacao": relatorio["comparacao"],

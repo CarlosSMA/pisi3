@@ -10,11 +10,15 @@ apenas no perfil de cada cluster.
 Etapas:
 1. construção do perfil das unidades (``construir_perfil_unidades``);
 2. imputação pela mediana + padronização z-score (``StandardScaler``);
-3. redução de dimensionalidade com PCA, mantendo o menor número de componentes
-   que explica ``PCA_VARIANCIA_MINIMA`` da variância;
-4. K-Means (k escolhido pela silhueta), HDBSCAN (parâmetros escolhidos pela
-   silhueta com limite de ruído) e DBSCAN (eps pela curva k-distância);
-5. comparação dos algoritmos e perfil de cada cluster.
+3. filtro de ruído: HDBSCAN no espaço padronizado (parâmetros escolhidos pela
+   silhueta com limite de ruído); as unidades marcadas como ruído (atípicas)
+   saem das etapas seguintes e dos gráficos;
+4. redução de dimensionalidade com PCA ajustada só nas unidades não atípicas,
+   mantendo o menor número de componentes que explica ``PCA_VARIANCIA_MINIMA``
+   da variância;
+5. K-Means (k escolhido pela silhueta) e DBSCAN (eps pela curva k-distância)
+   no espaço PCA filtrado;
+6. comparação dos algoritmos e perfil de cada cluster.
 """
 
 from __future__ import annotations
@@ -387,12 +391,19 @@ def avaliar_dbscan(
 # 5. Interpretação
 # ---------------------------------------------------------------------------
 
-def zscores_unidades(perfil: pd.DataFrame) -> pd.DataFrame:
-    """z-score de todas as variáveis (ativas e ilustrativas) após imputar a mediana."""
+def zscores_unidades(perfil: pd.DataFrame, referencia: np.ndarray | None = None) -> pd.DataFrame:
+    """z-score de todas as variáveis (ativas e ilustrativas) após imputar a mediana.
+
+    Mediana, média e desvio vêm das unidades de ``referencia`` (por padrão,
+    todas). Com as unidades não atípicas como referência, as atípicas não
+    distorcem a escala e aparecem com o quanto se afastam do perfil típico.
+    """
     valores = perfil[TODAS_FEATURES].astype(float)
-    valores = valores.fillna(valores.median())
-    desvio = valores.std(ddof=0).replace(0, 1)
-    return (valores - valores.mean()) / desvio
+    selecao = slice(None) if referencia is None else referencia
+    valores = valores.fillna(valores[selecao].median())
+    base = valores[selecao]
+    desvio = base.std(ddof=0).replace(0, 1)
+    return (valores - base.mean()) / desvio
 
 
 def perfil_clusters(
@@ -428,6 +439,15 @@ def _json(valor: Any) -> Any:
     return valor
 
 
+def _expandir(valores: np.ndarray, validos: np.ndarray, preenchimento: Any = np.nan) -> np.ndarray:
+    """Devolve ``valores`` (só das unidades válidas) alinhado a todas as unidades."""
+    valores = np.asarray(valores)
+    tipo = valores.dtype if isinstance(preenchimento, (int, np.integer)) else float
+    completo = np.full(len(validos), preenchimento, dtype=tipo)
+    completo[validos] = valores
+    return completo
+
+
 # ---------------------------------------------------------------------------
 # Orquestração
 # ---------------------------------------------------------------------------
@@ -436,16 +456,19 @@ def _json(valor: Any) -> Any:
 class ResultadoClusterizacao:
     perfil: pd.DataFrame          # variáveis, rótulos e coordenadas por unidade
     relatorio: dict[str, Any]     # tudo o que vai para o JSON
-    padronizado: np.ndarray       # variáveis após imputação + z-score
-    componentes: np.ndarray       # espaço PCA retido (onde os algoritmos rodam)
+    padronizado: np.ndarray       # variáveis após imputação + z-score (todas as unidades)
+    validos: np.ndarray           # True = unidade não atípica (passou pelo filtro do HDBSCAN)
+    componentes: np.ndarray       # espaço PCA retido das unidades não atípicas
     pca: Any
-    k_distancias: np.ndarray
-    silhueta_amostras: np.ndarray
+    k_distancias: np.ndarray      # curva k-distância das unidades não atípicas
+    silhueta_amostras: np.ndarray # silhueta do K-Means das unidades não atípicas
     zscores: pd.DataFrame         # z-score de todas as variáveis (para os perfis)
 
 
-def sensibilidade_escalonamento(perfil: pd.DataFrame, k: int) -> dict[str, Any]:
-    """Compara a silhueta do K-Means com diferentes escalonadores."""
+def sensibilidade_escalonamento(
+    perfil: pd.DataFrame, k: int, min_cluster_size: int, min_samples: int | None
+) -> dict[str, Any]:
+    """Repete filtro HDBSCAN → PCA → K-Means com diferentes escalonadores."""
     from sklearn.metrics import silhouette_score
     from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 
@@ -454,22 +477,31 @@ def sensibilidade_escalonamento(perfil: pd.DataFrame, k: int) -> dict[str, Any]:
                               ("RobustScaler", RobustScaler()),
                               ("MinMaxScaler", MinMaxScaler())]:
         x = criar_preprocessador(escalonador).fit_transform(perfil[list(CLUSTER_FEATURES)])
-        _, n_comp, comp = reduzir_dimensionalidade(x)
-        _, rotulos = treinar_kmeans(comp, k)
-        resultado[nome] = {"n_componentes_pca": n_comp,
-                           "silhueta": float(silhouette_score(comp, rotulos))}
+        _, rotulos_filtro = treinar_hdbscan(x, min_cluster_size, min_samples)
+        validos = rotulos_filtro != ROTULO_RUIDO
+        item: dict[str, Any] = {"n_atipicas": int((~validos).sum()),
+                                "n_componentes_pca": None, "silhueta": None}
+        if validos.sum() > k:
+            _, n_comp, comp = reduzir_dimensionalidade(x[validos])
+            _, rotulos = treinar_kmeans(comp, k)
+            item.update(n_componentes_pca=n_comp, silhueta=float(silhouette_score(comp, rotulos)))
+        resultado[nome] = item
     return resultado
 
 
 def comparar_conjuntos_variaveis(perfil: pd.DataFrame) -> dict[str, Any]:
-    """Mesmo pipeline com as variáveis ativas × com todas as 12 variáveis."""
+    """Variáveis ativas × todas as 12 variáveis, antes do filtro de ruído.
+
+    K-Means no espaço PCA de todas as unidades; HDBSCAN no espaço padronizado
+    (onde ele atua como filtro), com o menor ruído entre as configurações.
+    """
     resultado = {}
     for nome, colunas in [("ativas (adotado)", list(CLUSTER_FEATURES)), ("todas", TODAS_FEATURES)]:
         x = criar_preprocessador().fit_transform(perfil[colunas])
         pca, n_comp, comp = reduzir_dimensionalidade(x)
         kmeans = avaliar_kmeans(comp)
         k = kmeans["k_selecionado"]
-        hdbscan = avaliar_hdbscan(comp, ruido_maximo=1.0)
+        hdbscan = avaliar_hdbscan(x, ruido_maximo=1.0)
         com_clusters = [g for g in hdbscan["grade"] if g["n_clusters"] >= 2]
         resultado[nome] = {
             "n_variaveis": len(colunas),
@@ -512,45 +544,53 @@ def executar_clusterizacao(
 
     preprocessador = criar_preprocessador()
     padronizado = preprocessador.fit_transform(perfil[features])
-    pca, n_componentes, componentes = reduzir_dimensionalidade(padronizado)
 
-    avaliacao_kmeans = avaliar_kmeans(componentes)
-    k = avaliacao_kmeans["k_selecionado"]
-    _, rotulos_kmeans = treinar_kmeans(componentes, k)
-
-    avaliacao_hdbscan = avaliar_hdbscan(componentes)
+    # Filtro de ruído: HDBSCAN no espaço padronizado, antes da PCA. As unidades
+    # marcadas como ruído (atípicas) não entram na PCA, no K-Means nem nos gráficos.
+    avaliacao_hdbscan = avaliar_hdbscan(padronizado)
     escolha = avaliacao_hdbscan["selecionado"]
     if escolha is None:
         raise ValueError("Nenhuma configuração do HDBSCAN atendeu aos critérios")
     modelo_hdbscan, rotulos_hdbscan = treinar_hdbscan(
-        componentes, escolha["min_cluster_size"], escolha["min_samples"]
+        padronizado, escolha["min_cluster_size"], escolha["min_samples"]
     )
+    validos = rotulos_hdbscan != ROTULO_RUIDO
+    hdbscan_validos = rotulos_hdbscan[validos]
+    n_validos = int(validos.sum())
+    n_atipicas = len(perfil) - n_validos
+
+    pca, n_componentes, componentes = reduzir_dimensionalidade(padronizado[validos])
+
+    avaliacao_kmeans = avaliar_kmeans(componentes)
+    k = avaliacao_kmeans["k_selecionado"]
+    _, kmeans_validos = treinar_kmeans(componentes, k)
+    rotulos_kmeans = _expandir(kmeans_validos, validos, ROTULO_RUIDO)
 
     avaliacao_dbscan = avaliar_dbscan(componentes)
     k_distancias = distancias_k_vizinho(componentes, avaliacao_dbscan["min_samples"])
 
-    perplexidade = float(min(15, (len(perfil) - 1) / 3))
+    perplexidade = float(min(15, (n_validos - 1) / 3))
     tsne = TSNE(n_components=2, perplexity=perplexidade, init="pca",
-                random_state=RANDOM_STATE).fit_transform(padronizado)
+                random_state=RANDOM_STATE).fit_transform(padronizado[validos])
 
     perfil = perfil.assign(
         cluster_kmeans=rotulos_kmeans,
         cluster_hdbscan=rotulos_hdbscan,
         prob_hdbscan=np.round(modelo_hdbscan.probabilities_, 4),
-        pc1=componentes[:, 0], pc2=componentes[:, 1],
-        tsne_1=tsne[:, 0], tsne_2=tsne[:, 1],
+        pc1=_expandir(componentes[:, 0], validos), pc2=_expandir(componentes[:, 1], validos),
+        tsne_1=_expandir(tsne[:, 0], validos), tsne_2=_expandir(tsne[:, 1], validos),
     )
 
     escalonador = preprocessador.named_steps["escalonamento"]
     imputador = preprocessador.named_steps["imputacao"]
-    validos_hdb = rotulos_hdbscan != ROTULO_RUIDO
     comparacao = [
         {"algoritmo": "K-Means", "parametros": f"k={k}",
-         **metricas_particao(componentes, rotulos_kmeans)},
+         **metricas_particao(componentes, kmeans_validos)},
         {"algoritmo": "HDBSCAN",
          "parametros": f"min_cluster_size={escolha['min_cluster_size']}, "
-                       f"min_samples={escolha['min_samples']}",
-         **metricas_particao(componentes, rotulos_hdbscan)},
+                       f"min_samples={escolha['min_samples']} (filtro: {n_atipicas} "
+                       f"unidades atípicas removidas antes da PCA)",
+         **metricas_particao(componentes, hdbscan_validos)},
     ]
     if avaliacao_dbscan["selecionado"]:
         comparacao.append({"algoritmo": "DBSCAN",
@@ -563,7 +603,7 @@ def executar_clusterizacao(
                            "davies_bouldin": None, "calinski_harabasz": None})
 
     total_notificacoes = len(registros)
-    zscores = zscores_unidades(perfil)
+    zscores = zscores_unidades(perfil, referencia=validos)
     perfis = {
         "kmeans": perfil_clusters(perfil, zscores, rotulos_kmeans, "cluster_kmeans"),
         "hdbscan": perfil_clusters(perfil, zscores, rotulos_hdbscan, "cluster_hdbscan"),
@@ -585,6 +625,11 @@ def executar_clusterizacao(
         "n_unidades_total": int(registros["unidade_saude"].nunique()),
         "n_unidades_agrupadas": int(len(perfil)),
         "notificacoes_cobertas_pct": float(perfil["n_notificacoes"].sum() / total_notificacoes * 100),
+        "n_unidades_atipicas": n_atipicas,
+        "n_unidades_apos_filtro": n_validos,
+        "notificacoes_apos_filtro_pct": float(
+            perfil.loc[validos, "n_notificacoes"].sum() / total_notificacoes * 100
+        ),
         "variaveis": CLUSTER_FEATURES,
         "variaveis_ilustrativas": CLUSTER_FEATURES_ILUSTRATIVAS,
         "variaveis_excluidas": VARIAVEIS_EXCLUIDAS,
@@ -599,10 +644,24 @@ def executar_clusterizacao(
             "media": {f: _json(v) for f, v in zip(features, escalonador.mean_)},
             "desvio_padrao": {f: _json(v) for f, v in zip(features, escalonador.scale_)},
             "mediana_imputacao": {f: _json(v) for f, v in zip(features, imputador.statistics_)},
-            "sensibilidade_escalonamento": sensibilidade_escalonamento(perfil, k),
+            "sensibilidade_escalonamento": sensibilidade_escalonamento(
+                perfil, k, escolha["min_cluster_size"], escolha["min_samples"]
+            ),
+        },
+        "hdbscan": {
+            "papel": "filtro de ruído antes da PCA: as unidades marcadas como ruído (atípicas) "
+                     "não entram na PCA, no K-Means, no DBSCAN nem nos gráficos",
+            "espaco": f"{len(features)} variáveis ativas padronizadas (antes da PCA)",
+            **avaliacao_hdbscan,
+            "n_atipicas": n_atipicas,
+            "atipicas_pct": float(n_atipicas / len(perfil) * 100),
+            "unidades_atipicas": list(perfil.index[~validos]),
         },
         "pca": {
-            "criterio": f"menor número de componentes com variância acumulada ≥ {PCA_VARIANCIA_MINIMA:.0%}",
+            "criterio": f"ajustada só nas {n_validos} unidades não atípicas (após o filtro do "
+                        f"HDBSCAN); menor número de componentes com variância acumulada "
+                        f"≥ {PCA_VARIANCIA_MINIMA:.0%}",
+            "n_unidades": n_validos,
             "n_componentes": n_componentes,
             "n_variaveis_originais": len(features),
             "variancia_retida": float(np.sum(pca.explained_variance_ratio_[:n_componentes])),
@@ -612,21 +671,22 @@ def executar_clusterizacao(
                 f"PC{i + 1}": {f: float(v) for f, v in zip(features, pca.components_[i])}
                 for i in range(n_componentes)
             },
-            "comparacao_espacos": comparar_espacos(padronizado, componentes, k),
-            "visualizacao": f"t-SNE 2D (perplexidade {perplexidade:.1f}) apenas para visualização.",
+            "comparacao_espacos": comparar_espacos(padronizado[validos], componentes, k),
+            "visualizacao": f"Dispersão em PC1 × PC2 e t-SNE 2D (perplexidade {perplexidade:.1f}, "
+                            f"apenas para visualização), ambos sem as unidades atípicas.",
         },
         "kmeans": {**avaliacao_kmeans,
                    "por_k": {str(c): v for c, v in avaliacao_kmeans["por_k"].items()}},
-        "hdbscan": avaliacao_hdbscan,
         "dbscan": avaliacao_dbscan,
+        "comparacao_espaco": f"Métricas no espaço PCA das {n_validos} unidades não atípicas "
+                             f"(o ruído do HDBSCAN já foi removido).",
         "comparacao": comparacao,
-        "ari_kmeans_hdbscan": float(adjusted_rand_score(
-            rotulos_kmeans[validos_hdb], rotulos_hdbscan[validos_hdb]
-        )) if validos_hdb.sum() > 1 else None,
+        "ari_kmeans_hdbscan": float(adjusted_rand_score(kmeans_validos, hdbscan_validos))
+                              if n_validos > 1 else None,
         "perfis": perfis,
     }
     return ResultadoClusterizacao(
-        perfil=perfil, relatorio=relatorio, padronizado=padronizado,
+        perfil=perfil, relatorio=relatorio, padronizado=padronizado, validos=validos,
         componentes=componentes, pca=pca, k_distancias=k_distancias,
-        silhueta_amostras=silhouette_samples(componentes, rotulos_kmeans), zscores=zscores,
+        silhueta_amostras=silhouette_samples(componentes, kmeans_validos), zscores=zscores,
     )

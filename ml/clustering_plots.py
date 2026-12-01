@@ -1,7 +1,8 @@
 """Gráficos da clusterização das unidades de saúde.
 
-Os arquivos são numerados na ordem da
-análise: K-Means → HDBSCAN/DBSCAN → visualização.
+Os arquivos são numerados na ordem da análise: K-Means → HDBSCAN/DBSCAN →
+visualização. As unidades atípicas (ruído do HDBSCAN, removido antes da PCA)
+não aparecem em nenhum gráfico; os eixos da PCA são apenas PC1 e PC2.
 """
 
 from __future__ import annotations
@@ -19,22 +20,11 @@ else:
 # Paleta categórica em ordem fixa (nunca reciclada): cada cluster tem uma cor,
 # identificada pela legenda.
 CORES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
-COR_RUIDO = "#a3a29c"
 SUPERFICIE = "#fcfcfb"
 TINTA = "#0b0b0b"
 TINTA_SECUNDARIA = "#52514e"
 GRADE = "#e1e0d9"
 EIXO = "#c3c2b7"
-
-# Nomes legíveis das variáveis ativas, usados para nomear os eixos da PCA.
-NOMES_VARIAVEIS = {
-    "log_notificacoes_semana": "volume de notificações",
-    "prop_chikungunya": "% chikungunya",
-    "taxa_hospitalizacao": "hospitalização",
-    "idade_media": "idade média",
-    "dispersao_territorial": "dispersão territorial",
-    "crescimento_24_25": "crescimento 2024–25",
-}
 
 
 def _pyplot():
@@ -66,40 +56,30 @@ def _salvar(figura, destino: Path) -> Path:
     return destino
 
 
-def _nome_componente(resultado: ResultadoClusterizacao, indice: int) -> str:
-    """Nome curto do eixo: variável de maior carga positiva × de maior carga negativa.
-
-    A definição completa de cada componente fica no README.
-    """
-    cargas = resultado.relatorio["pca"]["cargas"][f"PC{indice + 1}"]
-    positiva = max(cargas, key=cargas.get)
-    negativa = min(cargas, key=cargas.get)
-    nome = NOMES_VARIAVEIS.get(positiva, positiva)
-    if cargas[negativa] < 0:
-        nome += f" × {NOMES_VARIAVEIS.get(negativa, negativa)}"
-    return f"Componente {indice + 1}: {nome}"
+def _rotulo_pc(resultado: ResultadoClusterizacao, indice: int) -> str:
+    """Eixo da PCA identificado só pelo componente e pela variância explicada."""
+    variancia = resultado.relatorio["pca"]["variancia_por_componente"][indice]
+    return f"PC{indice + 1} ({variancia:.0%} da variância)"
 
 
 def _dispersao(resultado: ResultadoClusterizacao, algoritmo: str, x: str, y: str,
                titulo: str, rotulo_x: str, rotulo_y: str, destino: Path) -> Path:
-    """Uma cor por cluster, todos no mesmo gráfico; ruído (se houver) em cinza."""
+    """Uma cor por cluster, todos no mesmo gráfico, sem as unidades atípicas."""
     plt = _pyplot()
-    perfil = resultado.perfil
+    perfil = resultado.perfil[resultado.validos]
     rotulos = perfil[f"cluster_{algoritmo}"]
     nomes = perfil[f"nome_cluster_{algoritmo}"]
+    n_atipicas = resultado.relatorio["n_unidades_atipicas"]
     figura, eixo = plt.subplots(figsize=(11, 7))
-    clusters = sorted(c for c in rotulos.unique() if c != ROTULO_RUIDO)
-    for posicao, cluster in enumerate(clusters):
+    for posicao, cluster in enumerate(sorted(rotulos.unique())):
         selecao = rotulos.eq(cluster)
         eixo.scatter(perfil.loc[selecao, x], perfil.loc[selecao, y], s=70, color=CORES[posicao % len(CORES)],
                      edgecolors=SUPERFICIE, linewidths=1, zorder=3,
                      label=f"{nomes[selecao].iloc[0]} ({selecao.sum()})")
-    ruido = rotulos.eq(ROTULO_RUIDO)
-    if ruido.any():
-        eixo.scatter(perfil.loc[ruido, x], perfil.loc[ruido, y], s=70, color=COR_RUIDO,
-                     edgecolors=SUPERFICIE, linewidths=1, zorder=2,
-                     label=f"{nomes[ruido].iloc[0]} ({ruido.sum()})")
-    eixo.set(title=titulo, xlabel=rotulo_x, ylabel=rotulo_y)
+    eixo.set_title(titulo, pad=26)
+    eixo.text(0, 1.015, f"{len(perfil)} unidades; {n_atipicas} atípicas removidas pelo HDBSCAN",
+              transform=eixo.transAxes, ha="left", va="bottom", color=TINTA_SECUNDARIA)
+    eixo.set(xlabel=rotulo_x, ylabel=rotulo_y)
     eixo.grid(True)
     eixo.legend(loc="upper left", bbox_to_anchor=(1.01, 1), borderaxespad=0)
     return _salvar(figura, destino)
@@ -126,8 +106,9 @@ def grafico_cotovelo(resultado: ResultadoClusterizacao, destino: Path) -> Path:
 
 def grafico_diagrama_silhueta(resultado: ResultadoClusterizacao, destino: Path) -> Path:
     plt = _pyplot()
-    rotulos = resultado.perfil["cluster_kmeans"].to_numpy()
-    nomes = dict(zip(resultado.perfil["cluster_kmeans"], resultado.perfil["nome_cluster_kmeans"]))
+    perfil = resultado.perfil[resultado.validos]
+    rotulos = perfil["cluster_kmeans"].to_numpy()
+    nomes = dict(zip(perfil["cluster_kmeans"], perfil["nome_cluster_kmeans"]))
     valores = resultado.silhueta_amostras
     media = float(np.mean(valores))
     figura, eixo = plt.subplots(figsize=(10, 7))
@@ -152,12 +133,12 @@ def grafico_diagrama_silhueta(resultado: ResultadoClusterizacao, destino: Path) 
 
 def grafico_kmeans_pca(resultado: ResultadoClusterizacao, destino: Path) -> Path:
     return _dispersao(resultado, "kmeans", "pc1", "pc2", "Clusters do K-Means",
-                      _nome_componente(resultado, 0), _nome_componente(resultado, 1), destino)
+                      _rotulo_pc(resultado, 0), _rotulo_pc(resultado, 1), destino)
 
 
 def grafico_hdbscan_pca(resultado: ResultadoClusterizacao, destino: Path) -> Path:
     return _dispersao(resultado, "hdbscan", "pc1", "pc2", "Clusters do HDBSCAN",
-                      _nome_componente(resultado, 0), _nome_componente(resultado, 1), destino)
+                      _rotulo_pc(resultado, 0), _rotulo_pc(resultado, 1), destino)
 
 
 def grafico_k_distancia(resultado: ResultadoClusterizacao, destino: Path) -> Path:
