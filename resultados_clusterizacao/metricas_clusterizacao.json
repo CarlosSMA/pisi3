@@ -15,6 +15,9 @@
   "n_unidades_total": 453,
   "n_unidades_agrupadas": 62,
   "notificacoes_cobertas_pct": 95.4726215968186,
+  "n_unidades_atipicas": 13,
+  "n_unidades_apos_filtro": 49,
+  "notificacoes_apos_filtro_pct": 82.42164687560833,
   "variaveis": {
     "log_notificacoes_semana": "Volume: log(1 + notificações por semana do período)",
     "prop_chikungunya": "Proporção das notificações que são de chikungunya",
@@ -45,7 +48,7 @@
       "k_selecionado": 5,
       "silhueta_kmeans": 0.3240735893534152,
       "estabilidade_kmeans": 0.8379974193856712,
-      "hdbscan_menor_ruido_pct": 17.741935483870968
+      "hdbscan_menor_ruido_pct": 9.67741935483871
     },
     "todas": {
       "n_variaveis": 12,
@@ -54,7 +57,7 @@
       "k_selecionado": 10,
       "silhueta_kmeans": 0.22433899006186514,
       "estabilidade_kmeans": 0.5489187734326539,
-      "hdbscan_menor_ruido_pct": 38.70967741935484
+      "hdbscan_menor_ruido_pct": 41.935483870967744
     }
   },
   "preprocessamento": {
@@ -95,401 +98,175 @@
     },
     "sensibilidade_escalonamento": {
       "StandardScaler (adotado)": {
+        "n_atipicas": 13,
         "n_componentes_pca": 4,
-        "silhueta": 0.3240735893534152
+        "silhueta": 0.37230966619978345
       },
       "RobustScaler": {
+        "n_atipicas": 10,
         "n_componentes_pca": 4,
-        "silhueta": 0.3419501019430798
+        "silhueta": 0.3363137925819101
       },
       "MinMaxScaler": {
+        "n_atipicas": 7,
         "n_componentes_pca": 4,
-        "silhueta": 0.32220516375876873
+        "silhueta": 0.3308480361885255
       }
     }
   },
-  "pca": {
-    "criterio": "menor número de componentes com variância acumulada ≥ 80%",
-    "n_componentes": 4,
-    "n_variaveis_originais": 6,
-    "variancia_retida": 0.8290908196162662,
-    "variancia_por_componente": [
-      0.25523942186610316,
-      0.23899460547772058,
-      0.1913308519202844,
-      0.14352594035215807,
-      0.11665180903874202,
-      0.054257371344991784
-    ],
-    "variancia_acumulada": [
-      0.25523942186610316,
-      0.4942340273438237,
-      0.6855648792641081,
-      0.8290908196162662,
-      0.9457426286550082,
-      1.0
-    ],
-    "cargas": {
-      "PC1": {
-        "log_notificacoes_semana": -0.5055065912444331,
-        "prop_chikungunya": 0.4479210446259718,
-        "taxa_hospitalizacao": 0.664640779484277,
-        "idade_media": 0.197890170645845,
-        "dispersao_territorial": 0.17862909059998627,
-        "crescimento_24_25": -0.17610674771093943
-      },
-      "PC2": {
-        "log_notificacoes_semana": 0.12194276463471754,
-        "prop_chikungunya": -0.4326909116007134,
-        "taxa_hospitalizacao": 0.3480870514702038,
-        "idade_media": -0.47511881845804593,
-        "dispersao_territorial": 0.6714898880941361,
-        "crescimento_24_25": 0.010362446840416623
-      },
-      "PC3": {
-        "log_notificacoes_semana": -0.3964957220290655,
-        "prop_chikungunya": -0.28336787609362724,
-        "taxa_hospitalizacao": -0.042152716142191515,
-        "idade_media": 0.3437262979311808,
-        "dispersao_territorial": 0.14229263209545334,
-        "crescimento_24_25": 0.7888738661500616
-      },
-      "PC4": {
-        "log_notificacoes_semana": 0.5994078115117126,
-        "prop_chikungunya": 0.23340427511672665,
-        "taxa_hospitalizacao": 0.002615929272827444,
-        "idade_media": 0.6050424642213426,
-        "dispersao_territorial": 0.4677194649041523,
-        "crescimento_24_25": 0.03725581040257575
-      }
-    },
-    "comparacao_espacos": {
-      "silhueta_espaco_completo": 0.268798255643141,
-      "silhueta_espaco_pca": 0.3240735893534152,
-      "ari_entre_particoes": 0.785414742108506,
-      "nota": "A silhueta tende a ser maior em menos dimensões; o ARI mostra se a partição encontrada no espaço PCA é a mesma do espaço completo."
-    },
-    "visualizacao": "t-SNE 2D (perplexidade 15.0) apenas para visualização."
-  },
-  "kmeans": {
-    "por_k": {
-      "2": {
-        "inercia": 241.9779142268635,
-        "n_clusters": 2,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.25055074746872413,
-        "davies_bouldin": 1.704001692241994,
-        "calinski_harabasz": 16.47519052703972,
-        "estabilidade_ari": 0.5897848564431085,
-        "tamanhos": [
-          43,
-          19
-        ]
-      },
-      "3": {
-        "inercia": 188.71880960784998,
-        "n_clusters": 3,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.22884068730676727,
-        "davies_bouldin": 1.3909820145738996,
-        "calinski_harabasz": 18.71163652618995,
-        "estabilidade_ari": 0.41232080595649206,
-        "tamanhos": [
-          31,
-          20,
-          11
-        ]
-      },
-      "4": {
-        "inercia": 141.73555918901616,
-        "n_clusters": 4,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.2843489408783733,
-        "davies_bouldin": 1.1579338912655084,
-        "calinski_harabasz": 22.73671040726579,
-        "estabilidade_ari": 0.7162612649071646,
-        "tamanhos": [
-          20,
-          17,
-          15,
-          10
-        ]
-      },
-      "5": {
-        "inercia": 109.15634868940491,
-        "n_clusters": 5,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.3240735893534152,
-        "davies_bouldin": 0.9834164410779028,
-        "calinski_harabasz": 26.013443102988493,
-        "estabilidade_ari": 0.8379974193856712,
-        "tamanhos": [
-          16,
-          15,
-          15,
-          10,
-          6
-        ]
-      },
-      "6": {
-        "inercia": 95.10891669603946,
-        "n_clusters": 6,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.31561547561196335,
-        "davies_bouldin": 1.006761624108002,
-        "calinski_harabasz": 25.11966497830015,
-        "estabilidade_ari": 0.7355955586024826,
-        "tamanhos": [
-          18,
-          14,
-          9,
-          8,
-          7,
-          6
-        ]
-      },
-      "7": {
-        "inercia": 84.42038747625305,
-        "n_clusters": 7,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.30446151385143827,
-        "davies_bouldin": 1.0302639527349746,
-        "calinski_harabasz": 24.32287039198213,
-        "estabilidade_ari": 0.6805639020314572,
-        "tamanhos": [
-          16,
-          14,
-          8,
-          7,
-          7,
-          6,
-          4
-        ]
-      },
-      "8": {
-        "inercia": 75.40960734488635,
-        "n_clusters": 8,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.28991799763573706,
-        "davies_bouldin": 1.038901968480053,
-        "calinski_harabasz": 23.836783877229752,
-        "estabilidade_ari": 0.65674053461322,
-        "tamanhos": [
-          11,
-          10,
-          10,
-          8,
-          8,
-          6,
-          6,
-          3
-        ]
-      },
-      "9": {
-        "inercia": 69.31588097205403,
-        "n_clusters": 9,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.3020612396332035,
-        "davies_bouldin": 1.0354762382361196,
-        "calinski_harabasz": 22.85301133434457,
-        "estabilidade_ari": 0.6302852286233197,
-        "tamanhos": [
-          14,
-          11,
-          10,
-          6,
-          5,
-          5,
-          4,
-          4,
-          3
-        ]
-      },
-      "10": {
-        "inercia": 63.0246506770911,
-        "n_clusters": 10,
-        "n_ruido": 0,
-        "ruido_pct": 0.0,
-        "silhueta": 0.30460441635874796,
-        "davies_bouldin": 0.9353889275975341,
-        "calinski_harabasz": 22.49675473953824,
-        "estabilidade_ari": 0.634990815026612,
-        "tamanhos": [
-          13,
-          9,
-          9,
-          8,
-          7,
-          4,
-          3,
-          3,
-          3,
-          3
-        ]
-      }
-    },
-    "k_selecionado": 5,
-    "criterio": "maior coeficiente de silhueta; cotovelo e estabilidade (ARI médio em 30 subamostras de 80%) exibidos como apoio"
-  },
   "hdbscan": {
+    "papel": "filtro de ruído antes da PCA: as unidades marcadas como ruído (atípicas) não entram na PCA, no K-Means, no DBSCAN nem nos gráficos",
+    "espaco": "6 variáveis ativas padronizadas (antes da PCA)",
     "grade": [
       {
         "min_cluster_size": 3,
         "min_samples": 1,
-        "n_clusters": 9,
-        "n_ruido": 11,
-        "ruido_pct": 17.741935483870968,
-        "silhueta": 0.30859024493805653,
-        "davies_bouldin": 0.8627003866298131,
-        "calinski_harabasz": 21.55181440516412
+        "n_clusters": 5,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.2688391470756647,
+        "davies_bouldin": 0.9152408037088537,
+        "calinski_harabasz": 11.079762479370277
       },
       {
         "min_cluster_size": 3,
         "min_samples": 2,
-        "n_clusters": 9,
-        "n_ruido": 11,
-        "ruido_pct": 17.741935483870968,
-        "silhueta": 0.30859024493805653,
-        "davies_bouldin": 0.8627003866298131,
-        "calinski_harabasz": 21.55181440516412
+        "n_clusters": 5,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.2688391470756647,
+        "davies_bouldin": 0.9152408037088537,
+        "calinski_harabasz": 11.079762479370277
       },
       {
         "min_cluster_size": 3,
         "min_samples": 3,
         "n_clusters": 3,
-        "n_ruido": 14,
-        "ruido_pct": 22.58064516129032,
-        "silhueta": 0.3575375016656845,
-        "davies_bouldin": 0.8022196413841067,
-        "calinski_harabasz": 17.2917346641819
+        "n_ruido": 13,
+        "ruido_pct": 20.967741935483872,
+        "silhueta": 0.32215882343252383,
+        "davies_bouldin": 1.0492518121032213,
+        "calinski_harabasz": 13.452351891741234
       },
       {
         "min_cluster_size": 3,
         "min_samples": null,
         "n_clusters": 3,
-        "n_ruido": 14,
-        "ruido_pct": 22.58064516129032,
-        "silhueta": 0.3575375016656845,
-        "davies_bouldin": 0.8022196413841067,
-        "calinski_harabasz": 17.2917346641819
+        "n_ruido": 13,
+        "ruido_pct": 20.967741935483872,
+        "silhueta": 0.32215882343252383,
+        "davies_bouldin": 1.0492518121032213,
+        "calinski_harabasz": 13.452351891741234
       },
       {
         "min_cluster_size": 4,
         "min_samples": 1,
-        "n_clusters": 3,
-        "n_ruido": 11,
-        "ruido_pct": 17.741935483870968,
-        "silhueta": 0.3036239124410141,
-        "davies_bouldin": 0.9198517669092278,
-        "calinski_harabasz": 16.59649880488234
+        "n_clusters": 4,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.2856281140534572,
+        "davies_bouldin": 0.9981821084878917,
+        "calinski_harabasz": 13.81628397814015
       },
       {
         "min_cluster_size": 4,
         "min_samples": 2,
-        "n_clusters": 3,
-        "n_ruido": 11,
-        "ruido_pct": 17.741935483870968,
-        "silhueta": 0.3036239124410141,
-        "davies_bouldin": 0.9198517669092278,
-        "calinski_harabasz": 16.59649880488234
+        "n_clusters": 4,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.2856281140534572,
+        "davies_bouldin": 0.9981821084878917,
+        "calinski_harabasz": 13.81628397814015
       },
       {
         "min_cluster_size": 4,
         "min_samples": 3,
-        "n_clusters": 3,
-        "n_ruido": 14,
-        "ruido_pct": 22.58064516129032,
-        "silhueta": 0.3575375016656845,
-        "davies_bouldin": 0.8022196413841067,
-        "calinski_harabasz": 17.2917346641819
+        "n_clusters": 2,
+        "n_ruido": 12,
+        "ruido_pct": 19.35483870967742,
+        "silhueta": 0.28715985527012583,
+        "davies_bouldin": 1.7518740736427736,
+        "calinski_harabasz": 11.982187865925203
       },
       {
         "min_cluster_size": 4,
         "min_samples": null,
         "n_clusters": 2,
-        "n_ruido": 20,
-        "ruido_pct": 32.25806451612903,
-        "silhueta": 0.39758838262392954,
-        "davies_bouldin": 0.766692778025053,
-        "calinski_harabasz": 16.95806437027465
+        "n_ruido": 16,
+        "ruido_pct": 25.806451612903224,
+        "silhueta": 0.29201416132874825,
+        "davies_bouldin": 1.5789561574573716,
+        "calinski_harabasz": 11.377104765327982
       },
       {
         "min_cluster_size": 5,
         "min_samples": 1,
-        "n_clusters": 2,
-        "n_ruido": 15,
-        "ruido_pct": 24.193548387096776,
-        "silhueta": 0.3820018294026506,
-        "davies_bouldin": 0.8433071974869681,
-        "calinski_harabasz": 20.869431171077007
+        "n_clusters": 3,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.28407405838961547,
+        "davies_bouldin": 1.010816946993218,
+        "calinski_harabasz": 13.647250273787536
       },
       {
         "min_cluster_size": 5,
         "min_samples": 2,
-        "n_clusters": 2,
-        "n_ruido": 15,
-        "ruido_pct": 24.193548387096776,
-        "silhueta": 0.3820018294026506,
-        "davies_bouldin": 0.8433071974869681,
-        "calinski_harabasz": 20.869431171077007
+        "n_clusters": 3,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.28407405838961547,
+        "davies_bouldin": 1.010816946993218,
+        "calinski_harabasz": 13.647250273787536
       },
       {
         "min_cluster_size": 5,
         "min_samples": 3,
         "n_clusters": 2,
-        "n_ruido": 18,
-        "ruido_pct": 29.03225806451613,
-        "silhueta": 0.3859289088099295,
-        "davies_bouldin": 0.8061291271527792,
-        "calinski_harabasz": 19.16912851118397
+        "n_ruido": 12,
+        "ruido_pct": 19.35483870967742,
+        "silhueta": 0.28715985527012583,
+        "davies_bouldin": 1.7518740736427736,
+        "calinski_harabasz": 11.982187865925203
       },
       {
         "min_cluster_size": 5,
         "min_samples": null,
-        "n_clusters": 3,
-        "n_ruido": 45,
-        "ruido_pct": 72.58064516129032,
-        "silhueta": 0.4373485699912291,
-        "davies_bouldin": 0.7827452186927952,
-        "calinski_harabasz": 16.114840481034037
+        "n_clusters": 0,
+        "n_ruido": 62,
+        "ruido_pct": 100.0,
+        "silhueta": null,
+        "davies_bouldin": null,
+        "calinski_harabasz": null
       },
       {
         "min_cluster_size": 6,
         "min_samples": 1,
-        "n_clusters": 2,
-        "n_ruido": 15,
-        "ruido_pct": 24.193548387096776,
-        "silhueta": 0.3820018294026506,
-        "davies_bouldin": 0.8433071974869681,
-        "calinski_harabasz": 20.869431171077007
+        "n_clusters": 3,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.28407405838961547,
+        "davies_bouldin": 1.010816946993218,
+        "calinski_harabasz": 13.647250273787536
       },
       {
         "min_cluster_size": 6,
         "min_samples": 2,
-        "n_clusters": 2,
-        "n_ruido": 15,
-        "ruido_pct": 24.193548387096776,
-        "silhueta": 0.3820018294026506,
-        "davies_bouldin": 0.8433071974869681,
-        "calinski_harabasz": 20.869431171077007
+        "n_clusters": 3,
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.28407405838961547,
+        "davies_bouldin": 1.010816946993218,
+        "calinski_harabasz": 13.647250273787536
       },
       {
         "min_cluster_size": 6,
         "min_samples": 3,
         "n_clusters": 2,
-        "n_ruido": 18,
-        "ruido_pct": 29.03225806451613,
-        "silhueta": 0.3859289088099295,
-        "davies_bouldin": 0.8061291271527792,
-        "calinski_harabasz": 19.16912851118397
+        "n_ruido": 12,
+        "ruido_pct": 19.35483870967742,
+        "silhueta": 0.28715985527012583,
+        "davies_bouldin": 1.7518740736427736,
+        "calinski_harabasz": 11.982187865925203
       },
       {
         "min_cluster_size": 6,
@@ -505,31 +282,31 @@
         "min_cluster_size": 8,
         "min_samples": 1,
         "n_clusters": 2,
-        "n_ruido": 38,
-        "ruido_pct": 61.29032258064516,
-        "silhueta": 0.2784932661661836,
-        "davies_bouldin": 1.2270121805025163,
-        "calinski_harabasz": 10.762647854104287
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.25793036409524095,
+        "davies_bouldin": 1.8041318411710567,
+        "calinski_harabasz": 11.205770159469834
       },
       {
         "min_cluster_size": 8,
         "min_samples": 2,
         "n_clusters": 2,
-        "n_ruido": 38,
-        "ruido_pct": 61.29032258064516,
-        "silhueta": 0.2784932661661836,
-        "davies_bouldin": 1.2270121805025163,
-        "calinski_harabasz": 10.762647854104287
+        "n_ruido": 6,
+        "ruido_pct": 9.67741935483871,
+        "silhueta": 0.25793036409524095,
+        "davies_bouldin": 1.8041318411710567,
+        "calinski_harabasz": 11.205770159469834
       },
       {
         "min_cluster_size": 8,
         "min_samples": 3,
-        "n_clusters": 0,
-        "n_ruido": 62,
-        "ruido_pct": 100.0,
-        "silhueta": null,
-        "davies_bouldin": null,
-        "calinski_harabasz": null
+        "n_clusters": 2,
+        "n_ruido": 12,
+        "ruido_pct": 19.35483870967742,
+        "silhueta": 0.28715985527012583,
+        "davies_bouldin": 1.7518740736427736,
+        "calinski_harabasz": 11.982187865925203
       },
       {
         "min_cluster_size": 8,
@@ -543,68 +320,317 @@
       }
     ],
     "selecionado": {
-      "min_cluster_size": 5,
-      "min_samples": 1,
-      "n_clusters": 2,
-      "n_ruido": 15,
-      "ruido_pct": 24.193548387096776,
-      "silhueta": 0.3820018294026506,
-      "davies_bouldin": 0.8433071974869681,
-      "calinski_harabasz": 20.869431171077007
+      "min_cluster_size": 3,
+      "min_samples": 3,
+      "n_clusters": 3,
+      "n_ruido": 13,
+      "ruido_pct": 20.967741935483872,
+      "silhueta": 0.32215882343252383,
+      "davies_bouldin": 1.0492518121032213,
+      "calinski_harabasz": 13.452351891741234
     },
-    "criterio": "maior silhueta (sem ruído) entre configurações com ≥2 clusters e ruído ≤ 25%"
+    "criterio": "maior silhueta (sem ruído) entre configurações com ≥2 clusters e ruído ≤ 25%",
+    "n_atipicas": 13,
+    "atipicas_pct": 20.967741935483872,
+    "unidades_atipicas": [
+      "0000396",
+      "0000655",
+      "0000671",
+      "0000779",
+      "2517132",
+      "2517140",
+      "2752824",
+      "3374599",
+      "6468918",
+      "6488315",
+      "7563736",
+      "7890370",
+      "9384324"
+    ]
+  },
+  "pca": {
+    "criterio": "ajustada só nas 49 unidades não atípicas (após o filtro do HDBSCAN); menor número de componentes com variância acumulada ≥ 80%",
+    "n_unidades": 49,
+    "n_componentes": 4,
+    "n_variaveis_originais": 6,
+    "variancia_retida": 0.8914492727906747,
+    "variancia_por_componente": [
+      0.30224500107431157,
+      0.2511755163271465,
+      0.20790569053196345,
+      0.1301230648572531,
+      0.06942163543238633,
+      0.03912909177693916
+    ],
+    "variancia_acumulada": [
+      0.30224500107431157,
+      0.5534205174014581,
+      0.7613262079334215,
+      0.8914492727906747,
+      0.960870908223061,
+      1.0000000000000002
+    ],
+    "cargas": {
+      "PC1": {
+        "log_notificacoes_semana": -0.46890059927381567,
+        "prop_chikungunya": 0.44168324154181987,
+        "taxa_hospitalizacao": 0.5857853105732188,
+        "idade_media": 0.4492651133980743,
+        "dispersao_territorial": 0.054110434080515066,
+        "crescimento_24_25": -0.1927086683712963
+      },
+      "PC2": {
+        "log_notificacoes_semana": 0.2592248293000772,
+        "prop_chikungunya": 0.19220164029736905,
+        "taxa_hospitalizacao": -0.4738612717733677,
+        "idade_media": 0.7078708313265659,
+        "dispersao_territorial": -0.40192501253834534,
+        "crescimento_24_25": -0.09322919557607381
+      },
+      "PC3": {
+        "log_notificacoes_semana": 0.7490615887387727,
+        "prop_chikungunya": 0.41603538605599094,
+        "taxa_hospitalizacao": 0.25199011796561027,
+        "idade_media": -0.13899726068453414,
+        "dispersao_territorial": 0.22461838368639414,
+        "crescimento_24_25": -0.36407226961878647
+      },
+      "PC4": {
+        "log_notificacoes_semana": 0.24369315505417913,
+        "prop_chikungunya": -0.34066457005800266,
+        "taxa_hospitalizacao": 0.1397132174980455,
+        "idade_media": 0.5041176139372343,
+        "dispersao_territorial": 0.6242708458182351,
+        "crescimento_24_25": 0.4014883013524738
+      }
+    },
+    "comparacao_espacos": {
+      "silhueta_espaco_completo": 0.309634433628282,
+      "silhueta_espaco_pca": 0.37230966619978345,
+      "ari_entre_particoes": 1.0,
+      "nota": "A silhueta tende a ser maior em menos dimensões; o ARI mostra se a partição encontrada no espaço PCA é a mesma do espaço completo."
+    },
+    "visualizacao": "Dispersão em PC1 × PC2 e t-SNE 2D (perplexidade 15.0, apenas para visualização), ambos sem as unidades atípicas."
+  },
+  "kmeans": {
+    "por_k": {
+      "2": {
+        "inercia": 154.2477814855749,
+        "n_clusters": 2,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.29445907088674717,
+        "davies_bouldin": 1.658583999733578,
+        "calinski_harabasz": 14.778723323025725,
+        "estabilidade_ari": 0.46626323068895076,
+        "tamanhos": [
+          34,
+          15
+        ]
+      },
+      "3": {
+        "inercia": 112.8890286058723,
+        "n_clusters": 3,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.36522058377130734,
+        "davies_bouldin": 0.8944302067138622,
+        "calinski_harabasz": 18.308183508571602,
+        "estabilidade_ari": 0.6818215187083275,
+        "tamanhos": [
+          37,
+          6,
+          6
+        ]
+      },
+      "4": {
+        "inercia": 77.5600390987606,
+        "n_clusters": 4,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.3610733436363515,
+        "davies_bouldin": 0.9295195343906313,
+        "calinski_harabasz": 24.21148024786981,
+        "estabilidade_ari": 0.8209226567549607,
+        "tamanhos": [
+          26,
+          12,
+          6,
+          5
+        ]
+      },
+      "5": {
+        "inercia": 56.02108924041943,
+        "n_clusters": 5,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.37230966619978345,
+        "davies_bouldin": 0.8797291222029427,
+        "calinski_harabasz": 28.81082101542898,
+        "estabilidade_ari": 0.8572362305569886,
+        "tamanhos": [
+          14,
+          14,
+          10,
+          6,
+          5
+        ]
+      },
+      "6": {
+        "inercia": 46.94194908788146,
+        "n_clusters": 6,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.3668349065787337,
+        "davies_bouldin": 0.8441540180209698,
+        "calinski_harabasz": 28.544740687954135,
+        "estabilidade_ari": 0.884933698456602,
+        "tamanhos": [
+          12,
+          11,
+          10,
+          6,
+          5,
+          5
+        ]
+      },
+      "7": {
+        "inercia": 40.91706264635403,
+        "n_clusters": 7,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.36970983886659836,
+        "davies_bouldin": 0.7965118924073851,
+        "calinski_harabasz": 27.68594959518253,
+        "estabilidade_ari": 0.8543084829895907,
+        "tamanhos": [
+          12,
+          11,
+          10,
+          5,
+          5,
+          3,
+          3
+        ]
+      },
+      "8": {
+        "inercia": 35.55475640300176,
+        "n_clusters": 8,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.357983281830458,
+        "davies_bouldin": 0.8157955939435765,
+        "calinski_harabasz": 27.54298327469756,
+        "estabilidade_ari": 0.8011511591948934,
+        "tamanhos": [
+          12,
+          10,
+          8,
+          5,
+          5,
+          3,
+          3,
+          3
+        ]
+      },
+      "9": {
+        "inercia": 31.13869157622228,
+        "n_clusters": 9,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.34438109198058986,
+        "davies_bouldin": 0.8176294507508621,
+        "calinski_harabasz": 27.555895224441368,
+        "estabilidade_ari": 0.7532119400924899,
+        "tamanhos": [
+          10,
+          9,
+          8,
+          5,
+          5,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "10": {
+        "inercia": 27.462665781204855,
+        "n_clusters": 10,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.36171889762190357,
+        "davies_bouldin": 0.7680813544490542,
+        "calinski_harabasz": 27.65852026154797,
+        "estabilidade_ari": 0.7899006899133336,
+        "tamanhos": [
+          10,
+          9,
+          7,
+          5,
+          5,
+          3,
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    "k_selecionado": 5,
+    "criterio": "maior coeficiente de silhueta; cotovelo e estabilidade (ARI médio em 30 subamostras de 80%) exibidos como apoio"
   },
   "dbscan": {
     "min_samples": 4,
-    "eps_joelho": 1.7566533398660544,
+    "eps_joelho": 1.5004102645598905,
     "grade": [
       {
-        "eps": 1.3856,
+        "eps": 1.2054,
+        "n_clusters": 1,
+        "n_ruido": 13,
+        "ruido_pct": 26.53061224489796,
+        "silhueta": null,
+        "davies_bouldin": null,
+        "calinski_harabasz": null
+      },
+      {
+        "eps": 1.3006,
         "n_clusters": 2,
-        "n_ruido": 17,
-        "ruido_pct": 27.419354838709676,
-        "silhueta": 0.37776093716399883,
-        "davies_bouldin": 0.8140559051810203,
-        "calinski_harabasz": 18.393610739501625
+        "n_ruido": 8,
+        "ruido_pct": 16.3265306122449,
+        "silhueta": 0.42320501871028254,
+        "davies_bouldin": 0.6939846876036148,
+        "calinski_harabasz": 15.480076848473438
       },
       {
-        "eps": 1.5339,
-        "n_clusters": 1,
-        "n_ruido": 14,
-        "ruido_pct": 22.58064516129032,
-        "silhueta": null,
-        "davies_bouldin": null,
-        "calinski_harabasz": null
-      },
-      {
-        "eps": 1.6482,
-        "n_clusters": 1,
-        "n_ruido": 4,
-        "ruido_pct": 6.451612903225806,
-        "silhueta": null,
-        "davies_bouldin": null,
-        "calinski_harabasz": null
-      },
-      {
-        "eps": 1.756,
-        "n_clusters": 1,
-        "n_ruido": 3,
-        "ruido_pct": 4.838709677419355,
-        "silhueta": null,
-        "davies_bouldin": null,
-        "calinski_harabasz": null
-      },
-      {
-        "eps": 1.7567,
-        "n_clusters": 1,
+        "eps": 1.4707,
+        "n_clusters": 3,
         "n_ruido": 2,
-        "ruido_pct": 3.225806451612903,
-        "silhueta": null,
-        "davies_bouldin": null,
-        "calinski_harabasz": null
+        "ruido_pct": 4.081632653061225,
+        "silhueta": 0.3888639758684771,
+        "davies_bouldin": 0.7595619459271038,
+        "calinski_harabasz": 17.048279837200756
       },
       {
-        "eps": 2.0089,
+        "eps": 1.5004,
+        "n_clusters": 3,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.3778708608924759,
+        "davies_bouldin": 0.8596657543387515,
+        "calinski_harabasz": 18.246855399501534
+      },
+      {
+        "eps": 1.6355,
+        "n_clusters": 2,
+        "n_ruido": 0,
+        "ruido_pct": 0.0,
+        "silhueta": 0.3410774667395359,
+        "davies_bouldin": 0.9743965591626421,
+        "calinski_harabasz": 13.638787886393885
+      },
+      {
+        "eps": 1.9233,
         "n_clusters": 1,
         "n_ruido": 0,
         "ruido_pct": 0.0,
@@ -613,7 +639,7 @@
         "calinski_harabasz": null
       },
       {
-        "eps": 2.15,
+        "eps": 1.9948,
         "n_clusters": 1,
         "n_ruido": 0,
         "ruido_pct": 0.0,
@@ -622,9 +648,18 @@
         "calinski_harabasz": null
       }
     ],
-    "selecionado": null,
+    "selecionado": {
+      "eps": 1.3006,
+      "n_clusters": 2,
+      "n_ruido": 8,
+      "ruido_pct": 16.3265306122449,
+      "silhueta": 0.42320501871028254,
+      "davies_bouldin": 0.6939846876036148,
+      "calinski_harabasz": 15.480076848473438
+    },
     "criterio": "eps entre o joelho e percentis da curva k-distância; maior silhueta com ≥2 clusters e ruído ≤ 25%"
   },
+  "comparacao_espaco": "Métricas no espaço PCA das 49 unidades não atípicas (o ruído do HDBSCAN já foi removido).",
   "comparacao": [
     {
       "algoritmo": "K-Means",
@@ -632,153 +667,47 @@
       "n_clusters": 5,
       "n_ruido": 0,
       "ruido_pct": 0.0,
-      "silhueta": 0.3240735893534152,
-      "davies_bouldin": 0.9834164410779026,
-      "calinski_harabasz": 26.013443102988493
+      "silhueta": 0.37230966619978345,
+      "davies_bouldin": 0.8797291222029429,
+      "calinski_harabasz": 28.81082101542898
     },
     {
       "algoritmo": "HDBSCAN",
-      "parametros": "min_cluster_size=5, min_samples=1",
-      "n_clusters": 2,
-      "n_ruido": 15,
-      "ruido_pct": 24.193548387096776,
-      "silhueta": 0.3820018294026506,
-      "davies_bouldin": 0.8433071974869681,
-      "calinski_harabasz": 20.869431171077007
+      "parametros": "min_cluster_size=3, min_samples=3 (filtro: 13 unidades atípicas removidas antes da PCA)",
+      "n_clusters": 3,
+      "n_ruido": 0,
+      "ruido_pct": 0.0,
+      "silhueta": 0.3595284927566269,
+      "davies_bouldin": 0.964586073004214,
+      "calinski_harabasz": 15.67800447267866
     },
     {
       "algoritmo": "DBSCAN",
-      "parametros": "nenhum eps atendeu aos critérios",
-      "n_clusters": null,
-      "n_ruido": null,
-      "ruido_pct": null,
-      "silhueta": null,
-      "davies_bouldin": null,
-      "calinski_harabasz": null
+      "parametros": "eps=1.3006, min_samples=4",
+      "n_clusters": 2,
+      "n_ruido": 8,
+      "ruido_pct": 16.3265306122449,
+      "silhueta": 0.42320501871028254,
+      "davies_bouldin": 0.6939846876036148,
+      "calinski_harabasz": 15.480076848473438
     }
   ],
-  "ari_kmeans_hdbscan": 0.16142527428923698,
+  "ari_kmeans_hdbscan": 0.2736976942783945,
   "perfis": {
     "kmeans": [
       {
         "cluster_kmeans": 1,
-        "nome": "Cluster 1 · Abrangência local",
-        "n_unidades": 16,
-        "n_notificacoes": 4761,
+        "nome": "Cluster 1 · Alto volume",
+        "n_unidades": 14,
+        "n_notificacoes": 18506,
         "unidades": [
-          "2319454",
-          "2711613",
-          "2711974",
-          "2752824",
-          "5437571",
-          "6472982",
-          "6503640",
-          "6508510",
-          "6508561",
-          "6508960",
-          "6618464",
-          "6726852",
-          "7563736",
-          "7775504",
-          "7890370",
-          "9384324"
-        ],
-        "medias": {
-          "log_notificacoes_semana": 0.7618818203008462,
-          "prop_chikungunya": 0.3257459355730631,
-          "taxa_hospitalizacao": 0.045835869818757334,
-          "idade_media": 33.217997445180316,
-          "dispersao_territorial": 0.3916425891086265,
-          "crescimento_24_25": 0.7353300268309095,
-          "taxa_confirmacao": 0.41856037696394,
-          "completude_registro": 0.5170604906618279,
-          "atraso_notificacao_mediano": 5.90625,
-          "tempo_encerramento_mediano": 42.84375,
-          "cv_semanal": 2.286078759686494,
-          "prop_zika": 0.059750169917336254
-        },
-        "zscores": {
-          "log_notificacoes_semana": -0.34417803675020564,
-          "prop_chikungunya": 0.5614283163249092,
-          "taxa_hospitalizacao": -0.5135233435312689,
-          "idade_media": 0.3174482119492392,
-          "dispersao_territorial": -1.2571147122594413,
-          "crescimento_24_25": -0.378640222582614,
-          "taxa_confirmacao": 0.32764141920909323,
-          "completude_registro": -0.13999496307096637,
-          "atraso_notificacao_mediano": 0.07841030976639943,
-          "tempo_encerramento_mediano": -0.3040376998177128,
-          "cv_semanal": 0.5746396335771673,
-          "prop_zika": 0.11860350364456605
-        },
-        "descricao": "↓ dispersao_territorial, ↑ prop_chikungunya, ↓ taxa_hospitalizacao"
-      },
-      {
-        "cluster_kmeans": 2,
-        "nome": "Cluster 2 · Notificação recente (2024–25)",
-        "n_unidades": 15,
-        "n_notificacoes": 3162,
-        "unidades": [
-          "0000779",
-          "2344807",
-          "2345021",
-          "2352516",
-          "2517140",
-          "2711990",
-          "3374599",
-          "5540739",
-          "6443397",
-          "6468918",
-          "6488315",
-          "6558992",
-          "6562205",
-          "7958838",
-          "9069747"
-        ],
-        "medias": {
-          "log_notificacoes_semana": 0.5710873116215234,
-          "prop_chikungunya": 0.14394461325986102,
-          "taxa_hospitalizacao": 0.13334216242928015,
-          "idade_media": 32.00116054874651,
-          "dispersao_territorial": 0.7086225230865077,
-          "crescimento_24_25": 2.62392285395868,
-          "taxa_confirmacao": 0.31455753680164666,
-          "completude_registro": 0.47425611792663996,
-          "atraso_notificacao_mediano": 5.5,
-          "tempo_encerramento_mediano": 51.2,
-          "cv_semanal": 2.102311416468872,
-          "prop_zika": 0.039120367351263036
-        },
-        "zscores": {
-          "log_notificacoes_semana": -0.610868070123194,
-          "prop_chikungunya": -0.652550131779877,
-          "taxa_hospitalizacao": -0.17743203925719708,
-          "idade_media": 0.16945754934024979,
-          "dispersao_territorial": 0.37499484218342044,
-          "crescimento_24_25": 1.2054632706325537,
-          "taxa_confirmacao": -0.34013931180097473,
-          "completude_registro": -0.3089346725430769,
-          "atraso_notificacao_mediano": -0.060793896558970675,
-          "tempo_encerramento_mediano": 0.37583554239133754,
-          "cv_semanal": 0.3257455575079201,
-          "prop_zika": -0.13596771221911955
-        },
-        "descricao": "↑ crescimento_24_25, ↓ prop_chikungunya, ↓ log_notificacoes_semana"
-      },
-      {
-        "cluster_kmeans": 3,
-        "nome": "Cluster 3 · Alto volume",
-        "n_unidades": 15,
-        "n_notificacoes": 20452,
-        "unidades": [
+          "0000418",
           "0000531",
           "0000604",
-          "0000671",
           "0001120",
           "0020516",
+          "2352516",
           "2711923",
-          "6443419",
-          "6475345",
           "6481876",
           "6530389",
           "6703437",
@@ -788,85 +717,136 @@
           "9643486"
         ],
         "medias": {
-          "log_notificacoes_semana": 1.8607801836429012,
-          "prop_chikungunya": 0.19152650901721013,
-          "taxa_hospitalizacao": 0.03526532819125535,
-          "idade_media": 32.859534326067916,
-          "dispersao_territorial": 0.6769490093480982,
-          "crescimento_24_25": 0.7554432366178836,
-          "taxa_confirmacao": 0.3726913223635015,
-          "completude_registro": 0.5232746856946823,
-          "atraso_notificacao_mediano": 5.3,
-          "tempo_encerramento_mediano": 48.166666666666664,
-          "cv_semanal": 1.3305406323774644,
-          "prop_zika": 0.04166863597583126
+          "log_notificacoes_semana": 1.814177242211875,
+          "prop_chikungunya": 0.1976376527156658,
+          "taxa_hospitalizacao": 0.0641104517299791,
+          "idade_media": 34.21194189730334,
+          "dispersao_territorial": 0.7363505162221115,
+          "crescimento_24_25": 0.7024662120903565,
+          "taxa_confirmacao": 0.4011919598799163,
+          "completude_registro": 0.5790901293743574,
+          "atraso_notificacao_mediano": 4.892857142857143,
+          "tempo_encerramento_mediano": 50.464285714285715,
+          "cv_semanal": 1.3887049949813954,
+          "prop_zika": 0.0231249740869992
         },
         "zscores": {
-          "log_notificacoes_semana": 1.1918475188164017,
-          "prop_chikungunya": -0.3348219918828677,
-          "taxa_hospitalizacao": -0.554122333803693,
-          "idade_media": 0.27385223398883884,
-          "dispersao_territorial": 0.21190993095101968,
-          "crescimento_24_25": -0.36176977521796366,
-          "taxa_confirmacao": 0.03312570440723205,
-          "completude_registro": -0.11546886360098312,
-          "atraso_notificacao_mediano": -0.12932519813453744,
-          "tempo_encerramento_mediano": 0.12904036895419543,
-          "cv_semanal": -0.7195390555269048,
-          "prop_zika": -0.1045221450584109
+          "log_notificacoes_semana": 1.0339814436166679,
+          "prop_chikungunya": -0.143862454041679,
+          "taxa_hospitalizacao": -0.423510069583839,
+          "idade_media": 0.4914971008755494,
+          "dispersao_territorial": 0.4914178484688474,
+          "crescimento_24_25": -0.20092306377226402,
+          "taxa_confirmacao": 0.3157953784767043,
+          "completude_registro": 0.015287602713951815,
+          "atraso_notificacao_mediano": -0.23582786225135774,
+          "tempo_encerramento_mediano": 0.23930115459012596,
+          "cv_semanal": -0.5561903497925551,
+          "prop_zika": -0.3388354762673474
         },
-        "descricao": "↑ log_notificacoes_semana, ↓ taxa_hospitalizacao, ↓ crescimento_24_25"
+        "descricao": "↑ log_notificacoes_semana, ↑ idade_media, ↑ dispersao_territorial"
+      },
+      {
+        "cluster_kmeans": 2,
+        "nome": "Cluster 2 · Abrangência local",
+        "n_unidades": 14,
+        "n_notificacoes": 5103,
+        "unidades": [
+          "0000981",
+          "2319454",
+          "2711613",
+          "2711974",
+          "6443419",
+          "6472982",
+          "6475345",
+          "6503640",
+          "6508510",
+          "6508561",
+          "6508960",
+          "6618464",
+          "6726852",
+          "7775504"
+        ],
+        "medias": {
+          "log_notificacoes_semana": 0.9211188710660877,
+          "prop_chikungunya": 0.2977285451589332,
+          "taxa_hospitalizacao": 0.06027905626986665,
+          "idade_media": 33.48885169022161,
+          "dispersao_territorial": 0.5181851900227248,
+          "crescimento_24_25": 0.46432290910192814,
+          "taxa_confirmacao": 0.38655356718957484,
+          "completude_registro": 0.5250714340870065,
+          "atraso_notificacao_mediano": 6.285714285714286,
+          "tempo_encerramento_mediano": 45.42857142857143,
+          "cv_semanal": 1.9862417243794614,
+          "prop_zika": 0.06563489543386708
+        },
+        "zscores": {
+          "log_notificacoes_semana": -0.2215240994304417,
+          "prop_chikungunya": 0.6858994290998145,
+          "taxa_hospitalizacao": -0.4390466887113914,
+          "idade_media": 0.4054525931811521,
+          "dispersao_territorial": -0.9866442763908493,
+          "crescimento_24_25": -0.48775469253495213,
+          "taxa_confirmacao": 0.2169265764953241,
+          "completude_registro": -0.1879457205189383,
+          "atraso_notificacao_mediano": 0.2875949539650707,
+          "tempo_encerramento_mediano": -0.19567166231678793,
+          "cv_semanal": 0.30627405243637923,
+          "prop_zika": 0.16885302110419867
+        },
+        "descricao": "↓ dispersao_territorial, ↑ prop_chikungunya, ↓ crescimento_24_25"
+      },
+      {
+        "cluster_kmeans": 3,
+        "nome": "Cluster 3 · Notificação recente (2024–25)",
+        "n_unidades": 10,
+        "n_notificacoes": 1061,
+        "unidades": [
+          "2344807",
+          "2345021",
+          "2711990",
+          "5437571",
+          "5540739",
+          "6443397",
+          "6558992",
+          "6562205",
+          "7958838",
+          "9069747"
+        ],
+        "medias": {
+          "log_notificacoes_semana": 0.3637180925266612,
+          "prop_chikungunya": 0.07736598411344386,
+          "taxa_hospitalizacao": 0.11427097090762343,
+          "idade_media": 29.425387195773727,
+          "dispersao_territorial": 0.6476749181586545,
+          "crescimento_24_25": 1.8529630346671369,
+          "taxa_confirmacao": 0.2696062402441679,
+          "completude_registro": 0.5181790740808789,
+          "atraso_notificacao_mediano": 4.65,
+          "tempo_encerramento_mediano": 50.3,
+          "cv_semanal": 2.151529345376537,
+          "prop_zika": 0.04332111863733794
+        },
+        "zscores": {
+          "log_notificacoes_semana": -1.0051456294063166,
+          "prop_chikungunya": -1.1409246621193538,
+          "taxa_hospitalizacao": -0.22010509877968118,
+          "idade_media": -0.07808154755836615,
+          "dispersao_territorial": -0.10935609292774044,
+          "crescimento_24_25": 1.1847924838198096,
+          "taxa_confirmacao": -0.572944439715774,
+          "completude_registro": -0.21387669166719503,
+          "atraso_notificacao_mediano": -0.32709132764294013,
+          "tempo_encerramento_mediano": 0.2251105520527373,
+          "cv_semanal": 0.5448446410304717,
+          "prop_zika": -0.09763648190093051
+        },
+        "descricao": "↑ crescimento_24_25, ↓ prop_chikungunya, ↓ log_notificacoes_semana"
       },
       {
         "cluster_kmeans": 4,
-        "nome": "Cluster 4 · Perfil hospitalar",
-        "n_unidades": 10,
-        "n_notificacoes": 1752,
-        "unidades": [
-          "0000396",
-          "0000418",
-          "0000426",
-          "0000477",
-          "0000655",
-          "0000981",
-          "2517132",
-          "2802783",
-          "6471188",
-          "9109897"
-        ],
-        "medias": {
-          "log_notificacoes_semana": 0.5430386862085518,
-          "prop_chikungunya": 0.37523375647897683,
-          "taxa_hospitalizacao": 0.6463893076801708,
-          "idade_media": 33.38096450387583,
-          "dispersao_territorial": 0.7752569903960559,
-          "crescimento_24_25": 0.5845671660611617,
-          "taxa_confirmacao": 0.3546528615943494,
-          "completude_registro": 0.6979452646413302,
-          "atraso_notificacao_mediano": 6.15,
-          "tempo_encerramento_mediano": 42.95,
-          "cv_semanal": 1.9662607088817456,
-          "prop_zika": 0.06856854843552955
-        },
-        "zscores": {
-          "log_notificacoes_semana": -0.6500740666648673,
-          "prop_chikungunya": 0.8918832726422762,
-          "taxa_hospitalizacao": 1.7930626424101397,
-          "idade_media": 0.3372681262454512,
-          "dispersao_territorial": 0.7180914836216544,
-          "crescimento_24_25": -0.5050962648602288,
-          "taxa_confirmacao": -0.08269552220469335,
-          "completude_registro": 0.5739185745266615,
-          "atraso_notificacao_mediano": 0.16193283356162147,
-          "tempo_encerramento_mediano": -0.29539308866023045,
-          "cv_semanal": 0.1414787853460961,
-          "prop_zika": 0.22742206039675433
-        },
-        "descricao": "↑ taxa_hospitalizacao, ↑ prop_chikungunya, ↑ dispersao_territorial"
-      },
-      {
-        "cluster_kmeans": 5,
-        "nome": "Cluster 5 · Perfil pediátrico",
+        "nome": "Cluster 4 · Perfil pediátrico",
         "n_unidades": 6,
         "n_notificacoes": 4204,
         "unidades": [
@@ -892,34 +872,124 @@
           "prop_zika": 0.04251418165314108
         },
         "zscores": {
-          "log_notificacoes_semana": 0.5488162540423057,
-          "prop_chikungunya": -0.5151839887800271,
-          "taxa_hospitalizacao": 0.2098437780520437,
-          "idade_media": -2.5169165672630984,
-          "dispersao_territorial": 0.688224827152989,
-          "crescimento_24_25": -0.25769937021579,
-          "taxa_confirmacao": 0.03164943760126221,
-          "completude_registro": 0.4777977843382921,
-          "atraso_notificacao_mediano": -0.003684478579331643,
-          "tempo_encerramento_mediano": 0.0408992355837875,
-          "cv_semanal": -0.7836865867351449,
-          "prop_zika": -0.09408813385294056
+          "log_notificacoes_semana": 0.4527578004131903,
+          "prop_chikungunya": -0.418442867308108,
+          "taxa_hospitalizacao": 0.2661158326861079,
+          "idade_media": -2.399998800701644,
+          "dispersao_territorial": 0.7157092862863688,
+          "crescimento_24_25": 0.012326417317058727,
+          "taxa_confirmacao": 0.12174704054507289,
+          "completude_registro": 0.370826377478811,
+          "atraso_notificacao_mediano": 0.05496259120221356,
+          "tempo_encerramento_mediano": -0.05273733241120626,
+          "cv_semanal": -0.7085041303767189,
+          "prop_zika": -0.10727358806345712
         },
         "descricao": "↓ idade_media, ↑ dispersao_territorial, ↑ log_notificacoes_semana"
+      },
+      {
+        "cluster_kmeans": 5,
+        "nome": "Cluster 5 · Perfil hospitalar",
+        "n_unidades": 5,
+        "n_notificacoes": 764,
+        "unidades": [
+          "0000426",
+          "0000477",
+          "2802783",
+          "6471188",
+          "9109897"
+        ],
+        "medias": {
+          "log_notificacoes_semana": 0.5040225725509205,
+          "prop_chikungunya": 0.36773722320453706,
+          "taxa_hospitalizacao": 0.7939454794980401,
+          "idade_media": 34.49098943541354,
+          "dispersao_territorial": 0.7740004890264359,
+          "crescimento_24_25": 0.49062184204549164,
+          "taxa_confirmacao": 0.2816160856600233,
+          "completude_registro": 0.6989422281234433,
+          "atraso_notificacao_mediano": 6.7,
+          "tempo_encerramento_mediano": 41.8,
+          "cv_semanal": 2.0929417701445603,
+          "prop_zika": 0.11847827126866277
+        },
+        "zscores": {
+          "log_notificacoes_semana": -0.8078986654046274,
+          "prop_chikungunya": 1.2662772348456586,
+          "taxa_hospitalizacao": 2.5360301215626793,
+          "idade_media": 0.524702512599941,
+          "dispersao_territorial": 0.7464950404934421,
+          "crescimento_24_25": -0.4560789507598849,
+          "taxa_confirmacao": -0.49182904314421955,
+          "completude_registro": 0.4662044602137819,
+          "atraso_notificacao_mediano": 0.44327968904482873,
+          "tempo_encerramento_mediano": -0.5090988835773725,
+          "cv_semanal": 0.46028130698840986,
+          "prop_zika": 0.799952143934826
+        },
+        "descricao": "↑ taxa_hospitalizacao, ↑ prop_chikungunya, ↓ log_notificacoes_semana"
+      },
+      {
+        "cluster_kmeans": -1,
+        "nome": "Atípicas (ruído)",
+        "n_unidades": 13,
+        "n_notificacoes": 4693,
+        "unidades": [
+          "0000396",
+          "0000655",
+          "0000671",
+          "0000779",
+          "2517132",
+          "2517140",
+          "2752824",
+          "3374599",
+          "6468918",
+          "6488315",
+          "7563736",
+          "7890370",
+          "9384324"
+        ],
+        "medias": {
+          "log_notificacoes_semana": 0.7420822339963641,
+          "prop_chikungunya": 0.3422205108241026,
+          "taxa_hospitalizacao": 0.22096070266504478,
+          "idade_media": 32.59139214797734,
+          "dispersao_territorial": 0.5301671386208645,
+          "crescimento_24_25": 2.38335816884337,
+          "taxa_confirmacao": 0.4168959480868528,
+          "completude_registro": 0.46773990626440615,
+          "atraso_notificacao_mediano": 6.269230769230769,
+          "tempo_encerramento_mediano": 42.38461538461539,
+          "cv_semanal": 2.1925685846889413,
+          "prop_zika": 0.04502173361002068
+        },
+        "zscores": {
+          "log_notificacoes_semana": -0.47322264177897666,
+          "prop_chikungunya": 1.0547415516328216,
+          "taxa_hospitalizacao": 0.21253041076053011,
+          "idade_media": 0.2986589127637412,
+          "dispersao_territorial": -0.9054670118206752,
+          "crescimento_24_25": 1.8236267416572676,
+          "taxa_confirmacao": 0.42186129248746684,
+          "completude_registro": -0.4036428391447244,
+          "atraso_notificacao_mediano": 0.28140060111043824,
+          "tempo_encerramento_mediano": -0.4586012210362972,
+          "cv_semanal": 0.6040792976802107,
+          "prop_zika": -0.07732633705159242
+        },
+        "descricao": "↑ crescimento_24_25, ↑ prop_chikungunya, ↓ dispersao_territorial"
       }
     ],
     "hdbscan": [
       {
         "cluster_hdbscan": 1,
         "nome": "Cluster 1 · Perfil ambulatorial",
-        "n_unidades": 40,
-        "n_notificacoes": 26990,
+        "n_unidades": 38,
+        "n_notificacoes": 24670,
         "unidades": [
           "0000418",
           "0000531",
           "0000604",
-          "0000671",
-          "0000779",
           "0000981",
           "0001120",
           "0020516",
@@ -933,8 +1003,8 @@
           "2711990",
           "5437571",
           "5540739",
+          "6443397",
           "6443419",
-          "6468918",
           "6472982",
           "6475345",
           "6481876",
@@ -943,13 +1013,13 @@
           "6508561",
           "6508960",
           "6530389",
+          "6558992",
           "6562205",
           "6618464",
           "6703437",
           "6726852",
           "6962831",
           "7775504",
-          "7890370",
           "7958838",
           "9069747",
           "9115277",
@@ -957,130 +1027,169 @@
           "9643486"
         ],
         "medias": {
-          "log_notificacoes_semana": 1.1381333232620539,
-          "prop_chikungunya": 0.23913326473065757,
-          "taxa_hospitalizacao": 0.07565289068318294,
-          "idade_media": 32.592971777657944,
-          "dispersao_territorial": 0.625015711952256,
-          "crescimento_24_25": 0.9833334641657663,
-          "taxa_confirmacao": 0.37563331549745566,
-          "completude_registro": 0.5179291372985889,
-          "atraso_notificacao_mediano": 5.8,
-          "tempo_encerramento_mediano": 47.85,
-          "cv_semanal": 1.8249416681103958,
-          "prop_zika": 0.0471534554374302
+          "log_notificacoes_semana": 1.10345596081995,
+          "prop_chikungunya": 0.20286280556260064,
+          "taxa_hospitalizacao": 0.07589902160721249,
+          "idade_media": 32.68592058376544,
+          "dispersao_territorial": 0.6326381333951119,
+          "crescimento_24_25": 0.9174915274569304,
+          "taxa_confirmacao": 0.36117104687933027,
+          "completude_registro": 0.5431592797175758,
+          "atraso_notificacao_mediano": 5.342105263157895,
+          "tempo_encerramento_mediano": 48.56578947368421,
+          "cv_semanal": 1.8095933559162467,
+          "prop_zika": 0.04410129893856598
         },
         "zscores": {
-          "log_notificacoes_semana": 0.18174132317231592,
-          "prop_chikungunya": -0.01692784961282672,
-          "taxa_hospitalizacao": -0.3990031058096797,
-          "idade_media": 0.24143312483662188,
-          "dispersao_territorial": -0.05549132000447896,
-          "crescimento_24_25": -0.17062126488647894,
-          "taxa_confirmacao": 0.05201563397600928,
-          "completude_registro": -0.13656660047455121,
-          "atraso_notificacao_mediano": 0.042003055804379553,
-          "tempo_encerramento_mediano": 0.10327603766130693,
-          "cv_semanal": -0.049923405423588696,
-          "prop_zika": -0.03683961854561235
+          "log_notificacoes_semana": 0.03481438222484213,
+          "prop_chikungunya": -0.10054549922051689,
+          "taxa_hospitalizacao": -0.3757064632613168,
+          "idade_media": 0.30990737476868835,
+          "dispersao_territorial": -0.21122976105751143,
+          "crescimento_24_25": 0.058064111839396616,
+          "taxa_confirmacao": 0.045491130853964654,
+          "completude_registro": -0.11989422541952,
+          "atraso_notificacao_mediano": -0.06700457874835321,
+          "tempo_encerramento_mediano": 0.0753136424303712,
+          "cv_semanal": 0.05130574335048038,
+          "prop_zika": -0.08831892608666811
         },
-        "descricao": "↓ taxa_hospitalizacao, ↑ idade_media, ↑ log_notificacoes_semana"
+        "descricao": "↓ taxa_hospitalizacao, ↑ idade_media, ↓ dispersao_territorial"
       },
       {
         "cluster_hdbscan": 2,
-        "nome": "Cluster 2 · Perfil hospitalar",
+        "nome": "Cluster 2 · Perfil pediátrico",
         "n_unidades": 7,
-        "n_notificacoes": 921,
+        "n_notificacoes": 4277,
+        "unidades": [
+          "0000434",
+          "0000477",
+          "0000566",
+          "0000930",
+          "0001015",
+          "0889490",
+          "2427427"
+        ],
+        "medias": {
+          "log_notificacoes_semana": 1.2434345735255798,
+          "prop_chikungunya": 0.19385137683846412,
+          "taxa_hospitalizacao": 0.28526961283686714,
+          "idade_media": 12.289045093820537,
+          "dispersao_territorial": 0.7642883295393225,
+          "crescimento_24_25": 0.7116630487814628,
+          "taxa_confirmacao": 0.3544776797841179,
+          "completude_registro": 0.6732541874583065,
+          "atraso_notificacao_mediano": 6.214285714285714,
+          "tempo_encerramento_mediano": 44.357142857142854,
+          "cv_semanal": 1.4412127204660954,
+          "prop_zika": 0.05796714591795655
+        },
+        "zscores": {
+          "log_notificacoes_semana": 0.23160322586390344,
+          "prop_chikungunya": -0.1752509982465456,
+          "taxa_hospitalizacao": 0.47330825378127406,
+          "idade_media": -2.1172297830130997,
+          "dispersao_territorial": 0.6806955143332685,
+          "crescimento_24_25": -0.18984593662037183,
+          "taxa_confirmacao": 0.00028362754918680774,
+          "completude_registro": 0.36955892214689257,
+          "atraso_notificacao_mediano": 0.26075275826166405,
+          "tempo_encerramento_mediano": -0.28821907016932274,
+          "cv_semanal": -0.4804024662290086,
+          "prop_zika": 0.07727844023895225
+        },
+        "descricao": "↓ idade_media, ↑ dispersao_territorial, ↑ taxa_hospitalizacao"
+      },
+      {
+        "cluster_hdbscan": 3,
+        "nome": "Cluster 3 · Perfil hospitalar",
+        "n_unidades": 4,
+        "n_notificacoes": 691,
         "unidades": [
           "0000426",
-          "0000477",
-          "0000655",
-          "2517132",
           "2802783",
           "6471188",
           "9109897"
         ],
         "medias": {
-          "log_notificacoes_semana": 0.4499082502937039,
-          "prop_chikungunya": 0.35267467800847363,
-          "taxa_hospitalizacao": 0.8053943120536353,
-          "idade_media": 31.56118217141172,
-          "dispersao_territorial": 0.7651206002163927,
-          "crescimento_24_25": 0.6282905217082876,
-          "taxa_confirmacao": 0.340924100955485,
-          "completude_registro": 0.6811387448396129,
-          "atraso_notificacao_mediano": 6.214285714285714,
-          "tempo_encerramento_mediano": 41.42857142857143,
-          "cv_semanal": 2.1114965795512686,
-          "prop_zika": 0.08734842505584754
+          "log_notificacoes_semana": 0.555135010945325,
+          "prop_chikungunya": 0.3672057755810138,
+          "taxa_hospitalizacao": 0.8444726656990809,
+          "idade_media": 36.477026498401536,
+          "dispersao_territorial": 0.7841806972791721,
+          "crescimento_24_25": 0.6871433557803235,
+          "taxa_confirmacao": 0.2903762714585908,
+          "completude_registro": 0.705869565976222,
+          "atraso_notificacao_mediano": 6.0,
+          "tempo_encerramento_mediano": 45.25,
+          "cv_semanal": 2.018822296841235,
+          "prop_zika": 0.11042660620911611
         },
         "zscores": {
-          "log_notificacoes_semana": -0.7802505546261449,
-          "prop_chikungunya": 0.7412450114688217,
-          "taxa_hospitalizacao": 2.4037638584225283,
-          "idade_media": 0.11594775539314683,
-          "dispersao_territorial": 0.6658998541636727,
-          "crescimento_24_25": -0.4684222293451001,
-          "taxa_confirmacao": -0.17084505543837275,
-          "completude_registro": 0.5075868333724378,
-          "atraso_notificacao_mediano": 0.18396075192519654,
-          "tempo_encerramento_mediano": -0.419178108932078,
-          "cv_semanal": 0.3381859217146938,
-          "prop_zika": 0.45916523921256386
+          "log_notificacoes_semana": -0.7360422763978298,
+          "prop_chikungunya": 1.261871489526366,
+          "taxa_hospitalizacao": 2.7409219568652814,
+          "idade_media": 0.7610320599703846,
+          "dispersao_territorial": 0.8154655799631358,
+          "crescimento_24_25": -0.2193786733886174,
+          "taxa_confirmacao": -0.4326620913237421,
+          "completude_registro": 0.4922670277283819,
+          "atraso_notificacao_mediano": 0.18022617115144432,
+          "tempo_encerramento_mediano": -0.2110962302922103,
+          "cv_semanal": 0.35329975407119896,
+          "prop_zika": 0.7037925274051804
         },
-        "descricao": "↑ taxa_hospitalizacao, ↓ log_notificacoes_semana, ↑ prop_chikungunya"
+        "descricao": "↑ taxa_hospitalizacao, ↑ prop_chikungunya, ↑ dispersao_territorial"
       },
       {
         "cluster_hdbscan": -1,
         "nome": "Atípicas (ruído)",
-        "n_unidades": 15,
-        "n_notificacoes": 6420,
+        "n_unidades": 13,
+        "n_notificacoes": 4693,
         "unidades": [
           "0000396",
-          "0000434",
-          "0000566",
-          "0000930",
-          "0001015",
-          "0889490",
-          "2427427",
+          "0000655",
+          "0000671",
+          "0000779",
+          "2517132",
           "2517140",
           "2752824",
           "3374599",
-          "6443397",
+          "6468918",
           "6488315",
-          "6558992",
           "7563736",
+          "7890370",
           "9384324"
         ],
         "medias": {
-          "log_notificacoes_semana": 0.921885795268873,
-          "prop_chikungunya": 0.19662551046665636,
-          "taxa_hospitalizacao": 0.16450360644475237,
-          "idade_media": 24.86915703006282,
-          "dispersao_territorial": 0.6041793524914963,
-          "crescimento_24_25": 1.9898117856220021,
-          "taxa_confirmacao": 0.358346308285347,
-          "completude_registro": 0.5847861520664901,
-          "atraso_notificacao_mediano": 5.1,
-          "tempo_encerramento_mediano": 45.6,
-          "cv_semanal": 1.8435716383417664,
-          "prop_zika": 0.040735409997986353
+          "log_notificacoes_semana": 0.7420822339963641,
+          "prop_chikungunya": 0.3422205108241026,
+          "taxa_hospitalizacao": 0.22096070266504478,
+          "idade_media": 32.59139214797734,
+          "dispersao_territorial": 0.5301671386208645,
+          "crescimento_24_25": 2.38335816884337,
+          "taxa_confirmacao": 0.4168959480868528,
+          "completude_registro": 0.46773990626440615,
+          "atraso_notificacao_mediano": 6.269230769230769,
+          "tempo_encerramento_mediano": 42.38461538461539,
+          "cv_semanal": 2.1925685846889413,
+          "prop_zika": 0.04502173361002068
         },
         "zscores": {
-          "log_notificacoes_semana": -0.12052660296730901,
-          "prop_chikungunya": -0.3007734063845805,
-          "taxa_hospitalizacao": -0.05774818510470026,
-          "idade_media": -0.6979306187477882,
-          "dispersao_territorial": -0.16277641193110215,
-          "crescimento_24_25": 0.6735870800583239,
-          "taxa_confirmacao": -0.058980664731451186,
-          "completude_registro": 0.12730374569166594,
-          "atraso_notificacao_mediano": -0.19785649971010427,
-          "tempo_encerramento_mediano": -0.07978631626184794,
-          "cv_semanal": -0.024691015670620677,
-          "prop_zika": -0.11603812884423013
+          "log_notificacoes_semana": -0.47322264177897666,
+          "prop_chikungunya": 1.0547415516328216,
+          "taxa_hospitalizacao": 0.21253041076053011,
+          "idade_media": 0.2986589127637412,
+          "dispersao_territorial": -0.9054670118206752,
+          "crescimento_24_25": 1.8236267416572676,
+          "taxa_confirmacao": 0.42186129248746684,
+          "completude_registro": -0.4036428391447244,
+          "atraso_notificacao_mediano": 0.28140060111043824,
+          "tempo_encerramento_mediano": -0.4586012210362972,
+          "cv_semanal": 0.6040792976802107,
+          "prop_zika": -0.07732633705159242
         },
-        "descricao": "↓ idade_media, ↑ crescimento_24_25, ↓ prop_chikungunya"
+        "descricao": "↑ crescimento_24_25, ↑ prop_chikungunya, ↓ dispersao_territorial"
       }
     ]
   }
