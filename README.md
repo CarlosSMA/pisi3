@@ -112,6 +112,10 @@ Cada linha é **uma unidade de saúde notificadora (código CNES)** com pelo men
 notificações**. Cada unidade é descrita por indicadores agregados. Pacientes e
 casos individuais **não** são agrupados nem classificados.
 
+Etapas: padronização → **filtro de ruído com HDBSCAN** (remove 13 unidades
+atípicas) → PCA nas **49 unidades restantes** (82% das notificações) → K-Means
+e DBSCAN no espaço PCA → gráficos, sem as unidades atípicas.
+
 ### Variáveis
 
 **Ativas** (entram na distância). Cada uma representa uma dimensão diferente do
@@ -130,9 +134,10 @@ perfil da unidade, e elas são pouco correlacionadas entre si:
 `completude_registro`, `atraso_notificacao_mediano`,
 `tempo_encerramento_mediano`, `cv_semanal` e `prop_zika`. Elas medem o processo
 de notificação e registro, e não o perfil da unidade, ou são redundantes
-(`cv_semanal` tem r = −0,55 com o volume). Com as 12 variáveis juntas, a melhor
-silhueta cai de 0,32 para 0,22, a estabilidade cai de 0,84 para 0,55 e o
-HDBSCAN marca pelo menos 39% das unidades como ruído. A comparação entre os
+(`cv_semanal` tem r = −0,55 com o volume). Com as 12 variáveis juntas (comparação
+feita antes do filtro de ruído), a melhor silhueta do K-Means cai de 0,32 para
+0,22, a estabilidade cai de 0,84 para 0,55 e o HDBSCAN marca pelo menos 42% das
+unidades como ruído (contra 10% com as variáveis ativas). A comparação entre os
 dois conjuntos fica registrada em `selecao_variaveis` no JSON.
 
 **Excluídas:** `caso_grave` (14 casos) e `obito` (7 casos), raros demais para
@@ -146,98 +151,120 @@ Não há variáveis categóricas, então a distância euclidiana é adequada.
    K-Means, HDBSCAN e DBSCAN usam distância euclidiana. Sem padronizar,
    variáveis com escalas maiores (idade em anos, log do volume) dominariam as
    proporções (0–1).
-3. Sensibilidade: com `RobustScaler` a silhueta é 0,34, e com `MinMaxScaler` é
-   0,32. O resultado não depende da escolha do escalonador.
+3. Sensibilidade (pipeline completo: filtro → PCA → K-Means com k = 5): com
+   `StandardScaler` a silhueta é 0,37 (13 atípicas), com `RobustScaler` é 0,34
+   (10 atípicas) e com `MinMaxScaler` é 0,33 (7 atípicas). A estrutura não
+   depende da escolha do escalonador.
+
+### Filtro de ruído (HDBSCAN)
+
+O HDBSCAN roda no espaço das 6 variáveis ativas padronizadas, **antes da PCA**,
+e funciona como filtro. As unidades que ele marca como ruído (atípicas) não
+entram na PCA, no K-Means, no DBSCAN nem nos gráficos. PCA e K-Means são
+sensíveis a valores extremos: poucas unidades muito diferentes deslocam os
+componentes e os centroides. Nos gráficos, elas apareciam como pontos soltos
+que não pertenciam a nenhum grupo.
+
+- Grade `min_cluster_size` ∈ {3,4,5,6,8} × `min_samples` ∈ {1,2,3,None}.
+  Critério: maior silhueta entre configurações com ≥ 2 clusters e ruído ≤ 25%.
+- Escolhido: `min_cluster_size=3`, `min_samples=3`. São **13 unidades atípicas
+  (21%)**, com 4.693 notificações (13% do total). Restam **49 unidades**, com 82%
+  das notificações.
+- Por que são atípicas (maior desvio em relação às 49 unidades típicas, em
+  z-score): 5 têm crescimento extremo em 2024–25 (z ≥ 3), 4 têm abrangência
+  territorial muito concentrada (z ≤ −2,5), 2 têm proporção de chikungunya muito
+  alta e 2 têm taxa de hospitalização fora do padrão.
+- A lista das atípicas fica em `hdbscan.unidades_atipicas` no JSON e no CSV
+  (`cluster_hdbscan = −1`).
 
 ### Redução de dimensionalidade
 
-PCA sobre as variáveis padronizadas, mantendo o **menor número de componentes
-com ≥ 80% da variância acumulada**: **4 componentes, 82,9%**. Os algoritmos
-rodam nesse espaço. A partição do K-Means no espaço PCA é praticamente a mesma
-do espaço completo (ARI = 0,79). O t-SNE é usado **apenas para visualização**.
+PCA sobre as variáveis padronizadas das **49 unidades não atípicas**, mantendo o
+**menor número de componentes com ≥ 80% da variância acumulada**: **4
+componentes, 89,1%**. Antes do filtro, com as 62 unidades, eram 82,9%. O
+K-Means e o DBSCAN rodam nesse espaço. A partição do K-Means no espaço PCA é a
+mesma do espaço padronizado completo (ARI = 1,00). O t-SNE é usado **apenas
+para visualização**.
 
-#### O que representam os eixos dos gráficos de clusters
+#### Eixos dos gráficos de clusters
 
-Os gráficos `07_kmeans_clusters_pca` e `08_hdbscan_clusters_pca` usam os dois
-primeiros componentes da PCA como eixos. Cada componente é uma combinação das
-variáveis ativas; o peso (carga) de cada variável indica quanto ela empurra a
-unidade para um lado ou para o outro do eixo.
+Os gráficos `07_kmeans_clusters_pca` e `08_hdbscan_clusters_pca` usam como eixos
+os dois primeiros componentes principais:
 
-**Eixo horizontal — Componente 1: hospitalização × volume de notificações**
-(26% da variância)
+- **PC1**: 30,2% da variância;
+- **PC2**: 25,1% da variância.
 
-| Variável | Carga | Efeito |
-| --- | --- | --- |
-| Hospitalização | +0,66 | puxa para a direita |
-| % chikungunya | +0,45 | puxa para a direita |
-| Volume de notificações | −0,51 | puxa para a esquerda |
+Juntos, explicam 55% da variância. Cada componente é uma combinação linear das
+6 variáveis ativas, e nenhum eixo representa uma variável específica.
 
-À direita ficam unidades com muitas internações, mais chikungunya e poucas
-notificações (o perfil hospitalar); à esquerda, as grandes notificadoras, com
-pouca hospitalização.
-
-**Eixo vertical — Componente 2: dispersão territorial × idade média**
-(24% da variância)
-
-| Variável | Carga | Efeito |
-| --- | --- | --- |
-| Dispersão territorial | +0,67 | puxa para cima |
-| Hospitalização | +0,35 | puxa para cima |
-| Idade média | −0,48 | puxa para baixo |
-| % chikungunya | −0,43 | puxa para baixo |
-
-No alto ficam unidades que atendem pacientes de muitos bairros e mais jovens
-(o perfil pediátrico); embaixo, unidades de abrangência local, com pacientes
-mais velhos.
-
-As tabelas listam só as variáveis com carga de pelo menos 0,3 em módulo; as
-demais têm pouco peso no eixo. O agrupamento usa os 4 componentes retidos; os
-gráficos mostram só os dois primeiros (50% da variância), por isso alguns
-clusters parecem se sobrepor. A
-variância e as cargas de todos os componentes ficam em
-`metricas_clusterizacao.json`.
+O agrupamento usa os 4 componentes retidos e os gráficos mostram só os dois
+primeiros; por isso alguns clusters parecem se sobrepor. A variância e as
+cargas de todos os componentes ficam em `metricas_clusterizacao.json`
+(`pca.variancia_por_componente` e `pca.cargas`).
 
 No gráfico `10_tsne_clusters`, os eixos (dimensões 1 e 2 do t-SNE) **não
 correspondem a variáveis**: o t-SNE só posiciona perto as unidades parecidas.
 Por isso ele serve apenas para visualizar a separação dos clusters.
 
+Nenhum dos gráficos mostra as 13 unidades atípicas.
+
 ### Algoritmos e escolha de parâmetros
 
 | Algoritmo | Como os parâmetros foram escolhidos | Resultado |
 | --- | --- | --- |
-| **K-Means** | k de 2 a 10. Critério: maior silhueta. Apoio: cotovelo e estabilidade (ARI médio em 30 subamostras de 80%) | **k = 5**, silhueta 0,32, estabilidade 0,84 (a maior entre os k) |
-| **HDBSCAN** | Grade `min_cluster_size` ∈ {3,4,5,6,8} × `min_samples` ∈ {1,2,3,None}. Critério: maior silhueta entre configurações com ≥ 2 clusters e ruído ≤ 25% | `min_cluster_size=5`, `min_samples=1`: **2 clusters + 15 unidades atípicas (24%)**, silhueta 0,38 |
-| **DBSCAN** | `min_samples=4`, eps entre o joelho e percentis da curva k-distância | Nenhum eps separou as unidades com ruído ≤ 25%. Com uma densidade única, as unidades formam um só grupo |
+| **HDBSCAN** (filtro) | No espaço padronizado, antes da PCA. Grade `min_cluster_size` ∈ {3,4,5,6,8} × `min_samples` ∈ {1,2,3,None}. Critério: maior silhueta entre configurações com ≥ 2 clusters e ruído ≤ 25% | `min_cluster_size=3`, `min_samples=3`: **13 unidades atípicas (21%)**, removidas. Entre as 49 restantes, 3 clusters: ambulatorial (38), pediátrico (7) e hospitalar (4) |
+| **K-Means** | No espaço PCA das 49 unidades, k de 2 a 10. Critério: maior silhueta. Apoio: cotovelo e estabilidade (ARI médio em 30 subamostras de 80%) | **k = 5**, silhueta 0,37, estabilidade 0,86 |
+| **DBSCAN** | No espaço PCA das 49 unidades, `min_samples=4`, eps entre o joelho e percentis da curva k-distância | eps = 1,30: 2 clusters (núcleo com 37 unidades e grupo hospitalar com 4) + 8 unidades de ruído (16%), silhueta 0,42 |
 
-O HDBSCAN funciona melhor que o DBSCAN porque admite clusters de densidades
-diferentes. A concordância entre K-Means e HDBSCAN é baixa (ARI = 0,16): o
-HDBSCAN separa só o núcleo denso (unidades ambulatoriais) e o grupo hospitalar,
-e classifica como atípicas as unidades pediátricas e as que começaram a
-notificar recentemente. O K-Means, por sua vez, força todas as unidades em
-algum grupo.
+Comparação no mesmo espaço (PCA das 49 unidades):
+
+| Algoritmo | Silhueta |
+| --- | --- |
+| K-Means | 0,37 |
+| HDBSCAN | 0,36 |
+| DBSCAN | 0,42 |
+
+A silhueta do DBSCAN é maior porque ele descarta mais 8 unidades como ruído,
+entre elas todo o grupo pediátrico, e separa só o núcleo e o grupo hospitalar.
+
+A concordância entre K-Means e HDBSCAN é baixa (ARI = 0,27):
+
+- o HDBSCAN junta em um único grupo ambulatorial (38 unidades) os clusters que
+  o K-Means separa em alto volume, abrangência local e notificação recente;
+- os grupos pediátrico e hospitalar aparecem nos dois algoritmos, com uma
+  unidade de diferença.
 
 ### Resultados (K-Means, k = 5)
 
 | Cluster | Unidades | Notificações | % hospitalização | Idade média | Dispersão territorial | Crescimento 24–25 (×) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 · Abrangência local | 16 | 4.761 | 4,6 | 33,2 | 0,39 | 2,1 |
-| 2 · Notificação recente (2024–25) | 15 | 3.162 | 13,3 | 32,0 | 0,71 | 13,8 |
-| 3 · Alto volume | 15 | 20.452 (60%) | 3,5 | 32,9 | 0,68 | 2,1 |
-| 4 · Perfil hospitalar | 10 | 1.752 | 64,6 | 33,4 | 0,78 | 1,8 |
-| 5 · Perfil pediátrico | 6 | 4.204 | 23,4 | 9,9 | 0,77 | 2,4 |
+| 1 · Alto volume | 14 | 18.506 (62%) | 6,4 | 34,2 | 0,74 | 2,0 |
+| 2 · Abrangência local | 14 | 5.103 | 6,0 | 33,5 | 0,52 | 1,6 |
+| 3 · Notificação recente (2024–25) | 10 | 1.061 | 11,4 | 29,4 | 0,65 | 6,4 |
+| 4 · Perfil pediátrico | 6 | 4.204 | 23,4 | 9,9 | 0,77 | 2,4 |
+| 5 · Perfil hospitalar | 5 | 764 | 79,4 | 34,5 | 0,77 | 1,6 |
+| Atípicas (filtro HDBSCAN, fora do K-Means) | 13 | 4.693 | 22,1 | 32,6 | 0,53 | 10,8 |
+
+O percentual de notificações (62%) é calculado sobre as 49 unidades agrupadas
+pelo K-Means.
 
 O nome de cada cluster é gerado automaticamente a partir da variável ativa com
-maior |z-score| médio (perfis completos em `metricas_clusterizacao.json`).
+maior |z-score| médio. Os z-scores são calculados em relação às 49 unidades não
+atípicas, e os perfis completos ficam em `metricas_clusterizacao.json`.
 
 ### Ressalvas
 
-- A estrutura de grupos é **moderada** (silhueta 0,32): os clusters dividem um
-  contínuo de perfis em segmentos úteis, e não são grupos naturalmente isolados.
-  O HDBSCAN confirma isso ao tratar 24% das unidades como atípicas.
-- Mesmo depois da correção dos códigos CNES, o cluster "Notificação recente"
-  (15 unidades com ~14× mais notificações em 2024–25 do que em 2022–23) indica
-  que **parte do aumento observado a partir de 2024 vem da expansão da rede
-  notificadora** (melhoria na coleta), e não só de mais transmissão.
+- A estrutura de grupos é **moderada** (silhueta 0,37 após o filtro; 0,32 sem
+  ele): os clusters dividem um contínuo de perfis em segmentos úteis, e não são
+  grupos naturalmente isolados.
+- O filtro tira da segmentação 13 unidades, com 13% das notificações. Elas não
+  pertencem a nenhum cluster e devem ser analisadas individualmente.
+- Mesmo depois da correção dos códigos CNES, há sinais de que **parte do aumento
+  observado a partir de 2024 vem da expansão da rede notificadora** (melhoria na
+  coleta), e não só de mais transmissão:
+  - o cluster "Notificação recente" reúne 10 unidades com ~6× mais notificações
+    em 2024–25 do que em 2022–23;
+  - 5 das unidades atípicas têm crescimento ainda mais extremo.
 - Não há população por bairro nem por área de cobertura, então o volume é
   absoluto e não é uma taxa de incidência.
 
@@ -245,7 +272,7 @@ maior |z-score| médio (perfis completos em `metricas_clusterizacao.json`).
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN e coordenadas PCA e t-SNE por unidade |
+| `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN e coordenadas PCA e t-SNE por unidade. As atípicas têm `cluster_hdbscan = −1` e `cluster_kmeans = −1`, sem coordenadas PCA/t-SNE |
 | `metricas_clusterizacao.json` | Relatório completo: variáveis, pré-processamento, buscas de parâmetros, comparações e perfis dos clusters |
 | `graficos/*.png` | Gráficos numerados na ordem da análise |
 
