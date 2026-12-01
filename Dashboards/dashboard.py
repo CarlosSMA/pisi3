@@ -3,6 +3,7 @@ from dash import Input, Output, dcc, html
 
 if __package__:
     from . import clinical_dashboard
+    from . import clustering_dashboard
     from . import demographic_dashboard
     from . import fairness_dashboard
     from . import fairness_dashboard
@@ -11,6 +12,7 @@ if __package__:
     from . import severity_dashboard
 else:
     import clinical_dashboard
+    import clustering_dashboard
     import demographic_dashboard
     import fairness_dashboard
     import general_overview
@@ -99,6 +101,12 @@ app.layout = html.Div(
                     style=TAB_STYLE,
                     selected_style=TAB_SELECTED_STYLE,
                 ),
+                dcc.Tab(
+                    label="Clusterização",
+                    value="tab-clusterizacao",
+                    style=TAB_STYLE,
+                    selected_style=TAB_SELECTED_STYLE,
+                ),
             ],
         ),
         html.Div(id="dashboard-content", style={"padding": "25px"}),
@@ -118,6 +126,7 @@ def render_dashboard(tab):
         "tab-demografico": demographic_dashboard.app.layout,
         "tab-geoespacial": map_dashboard.app.layout,
         "tab-justica": fairness_dashboard.app.layout,
+        "tab-clusterizacao": clustering_dashboard.app.layout,
     }
     return dashboards[tab]
 
@@ -229,6 +238,24 @@ def update_map(perspectiva, anos, doencas, municipios):
 )
 def update_fairness(tab):
     return fairness_dashboard.atualizar_dashboard()
+
+
+@app.callback(
+    Output("cluster-aviso", "children"),
+    Output("cluster-kpis", "children"),
+    Output("grafico-cotovelo", "figure"),
+    Output("grafico-silhueta-k", "figure"),
+    Output("grafico-silhueta-unidades", "figure"),
+    Output("grafico-variancia-pca", "figure"),
+    Output("grafico-clusters-kmeans", "figure"),
+    Output("grafico-clusters-hdbscan", "figure"),
+    Output("grafico-filtro-hdbscan", "figure"),
+    Output("cluster-comparacao-nota", "children"),
+    Output("tabela-comparacao-clusters", "data"),
+    Input("dashboard-tabs", "value"),
+)
+def update_clustering(tab):
+    return clustering_dashboard.atualizar_dashboard()
 
 
 if __name__ == "__main__":

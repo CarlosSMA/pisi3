@@ -576,9 +576,11 @@ def executar_clusterizacao(
     # PC1 e PC2 de todas as unidades. A PCA foi ajustada sem as atípicas; elas
     # são apenas projetadas, para serem identificadas no gráfico do HDBSCAN.
     plano = pca.transform(padronizado)[:, :2]
+    silhueta_amostras = silhouette_samples(componentes, kmeans_validos)
 
     perfil = perfil.assign(
         cluster_kmeans=rotulos_kmeans,
+        silhueta_kmeans=_expandir(silhueta_amostras, validos),
         cluster_hdbscan=rotulos_hdbscan,
         prob_hdbscan=np.round(modelo_hdbscan.probabilities_, 4),
         pc1=plano[:, 0], pc2=plano[:, 1],
@@ -694,5 +696,5 @@ def executar_clusterizacao(
     return ResultadoClusterizacao(
         perfil=perfil, relatorio=relatorio, padronizado=padronizado, validos=validos,
         componentes=componentes, pca=pca, k_distancias=k_distancias,
-        silhueta_amostras=silhouette_samples(componentes, kmeans_validos), zscores=zscores,
+        silhueta_amostras=silhueta_amostras, zscores=zscores,
     )

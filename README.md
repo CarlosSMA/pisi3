@@ -22,6 +22,8 @@ A aplicação utiliza dados públicos de saúde epidemiológica do Recife sobre 
 
 ***Justiça operacional (fairness_dashboard.py):** Comparação do MAE, RMSE, erro percentual e viés do modelo entre unidades de saúde e agravos.*
 
+***Clusterização (clustering_dashboard.py):** Avaliação do agrupamento das unidades de saúde: cotovelo, silhueta e estabilidade por k, silhueta de cada unidade, variância da PCA, clusters do K-Means e do HDBSCAN em PC1 × PC2, escolha do filtro de ruído e comparação dos algoritmos. Lê os arquivos de `resultados_clusterizacao/` (gerados por `python ml/clusterizar.py`).*
+
 ## 📁 Modo de uso
 
 **1. Clonar o repositório**
@@ -285,7 +287,7 @@ atípicas, e os perfis completos ficam em `metricas_clusterizacao.json`.
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN e coordenadas PCA e t-SNE por unidade. As atípicas têm `cluster_hdbscan = −1` e `cluster_kmeans = −1`, PC1/PC2 apenas projetados (a PCA é ajustada sem elas) e nenhuma coordenada t-SNE |
+| `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN, silhueta do K-Means (`silhueta_kmeans`) e coordenadas PCA e t-SNE por unidade. As atípicas têm `cluster_hdbscan = −1` e `cluster_kmeans = −1`, PC1/PC2 apenas projetados (a PCA é ajustada sem elas) e nenhuma coordenada t-SNE |
 | `metricas_clusterizacao.json` | Relatório completo: variáveis, pré-processamento, buscas de parâmetros, comparações e perfis dos clusters |
 | `graficos/*.png` | Gráficos numerados na ordem da análise |
 
