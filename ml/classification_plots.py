@@ -202,9 +202,36 @@ def grafico_importancia_variaveis(relatorio: dict[str, Any], destino: Path) -> P
 
     eixo.set(
         yticks=y, yticklabels=nomes,
-        xlabel="Importância relativa",
+        xlabel="Impacto médio absoluto SHAP na saída do modelo",
         xlim=(0, max(valores) * 1.15),
-        title=f"Variáveis mais relevantes — {relatorio['melhor_modelo']}",
+        title=f"Impacto médio absoluto SHAP — {relatorio['melhor_modelo']}",
+    )
+    eixo.grid(axis="x")
+    return _salvar(figura, destino)
+
+
+def grafico_shap_global(relatorio: dict[str, Any], destino: Path) -> Path:
+    """Distribuição das contribuições SHAP por variável no teste."""
+    plt = _pyplot()
+    valores = relatorio.get("shap", {}).get("valores_por_amostra", {})
+    if not valores:
+        raise ValueError("O relatório não contém valores SHAP por amostra")
+    itens = sorted(
+        valores.items(),
+        key=lambda item: float(relatorio["shap"]["importancia_media_abs"][item[0]]),
+    )
+    figura, eixo = plt.subplots(figsize=(10, max(5, 0.48 * len(itens) + 1)))
+    rng = np.random.default_rng(42)
+    for linha, (nome, contribuicoes) in enumerate(itens):
+        contribuicoes = np.asarray(contribuicoes, dtype=float)
+        jitter = rng.uniform(-0.22, 0.22, len(contribuicoes))
+        eixo.scatter(contribuicoes, linha + jitter, s=18, alpha=0.6, color=CORES[0], linewidths=0)
+    eixo.axvline(0, color=TINTA_SECUNDARIA, linestyle="--", linewidth=1)
+    eixo.set(
+        yticks=np.arange(len(itens)),
+        yticklabels=[NOMES_FEATURES.get(nome, nome) for nome, _ in itens],
+        xlabel=f"Contribuição SHAP para {relatorio['shap'].get('saida_explicada', 'a saída do modelo')}",
+        title=f"Distribuição SHAP por variável — {relatorio['melhor_modelo']}",
     )
     eixo.grid(axis="x")
     return _salvar(figura, destino)
@@ -221,10 +248,13 @@ def gerar_graficos_classificacao_demanda(
         "02_curvas_roc.png": grafico_curvas_roc,
         "03_matriz_confusao.png": grafico_matriz_confusao,
         "04_importancia_variaveis.png": grafico_importancia_variaveis,
+        "05_shap_importancia.png": grafico_shap_global,
     }
     caminhos: list[Path] = []
     for nome_arquivo, funcao in funcoes.items():
         if nome_arquivo == "04_importancia_variaveis.png" and not relatorio.get("importancia_variaveis"):
+            continue
+        if nome_arquivo == "05_shap_importancia.png" and not relatorio.get("shap", {}).get("importancia_media_abs"):
             continue
         caminhos.append(funcao(relatorio, pasta / nome_arquivo))
     return caminhos

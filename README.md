@@ -102,7 +102,7 @@ Para executar a classificação de semanas com alta demanda (detalhada abaixo):
 python ml/classificar_demanda.py
 ```
 
-O script lê os dados tratados em `data/dados_tratados` e salva o JSON de métricas e os quatro gráficos diagnósticos em `resultados_classificacao/`.
+O script lê os dados tratados em `data/dados_tratados` e salva o JSON de métricas e os gráficos diagnósticos em `resultados_classificacao/`.
 
 ## 🩹 Qualidade dos dados: códigos das unidades de saúde
 
@@ -309,31 +309,55 @@ Código: `ml/classificar_demanda.py` (pipeline e modelagem) e `ml/classification
 
 O objetivo é prever se cada unidade de saúde (código CNES) terá **alta demanda de notificações** na semana seguinte.
 
-- **Definição de alta demanda:** Mais de 6 notificações na semana, valor correspondente ao quantil 0,75 do conjunto de treino (os 25% casos mais altos).
-- **Variáveis e preparação:** Agregação semanal por unidade de saúde utilizando o histórico recente (*lags* e médias móveis das semanas anteriores) e balanceamento de classes no treino.
-- **Divisão treino/teste:** Corte temporal respeitando a ordem cronológica (**80% mais antigos para treino** e **20% mais recentes para teste**), evitando vazamento de dados futuros.
+- **Definição de alta demanda:** Mais de 6 notificações na semana seguinte, conforme o artigo.
+- **Variáveis:** CNES da unidade (categórica), ano, semana, mês, notificações defasadas (`lag_1`, `lag_2`, `lag_4`, `lag_8`), médias móveis (`media_4`, `media_8`) e tendência (`tendencia_4`).
+- **Balanceamento:** SMOTE-NC aplicado somente ao conjunto de treino, tratando `unidade_saude` como categórica. O teste temporal mantém os dados reais e a proporção original.
+- **Divisão treino/teste:** Corte cronológico (80% mais antigos para treino e 20% mais recentes para teste), antes do balanceamento.
+- **Explicabilidade:** SHAP explica o modelo com maior F1 no teste. As contribuições das colunas one-hot do CNES são somadas para reportar a variável original `unidade_saude`. Para SVM, a explicação usa a margem de decisão; para os modelos com `predict_proba`, usa a probabilidade da classe alta.
 
 ### Modelos e resultados (conjunto de teste)
 
-Foram treinados e comparados três algoritmos supervisionados:
+São treinados e comparados três algoritmos supervisionados:
 
-| Modelo | F1-Score | ROC-AUC |
-| --- | --- | --- |
-| **Random Forest (vencedor)** | **0,604** | **0,965** |
-| Regressão Logística | — | 0,962 |
-| SVM (RBF) | — | 0,947 |
+| Modelo | Métricas |
+| --- | --- |
+| Regressão Logística | Calculadas em cada execução |
+| Random Forest | Calculadas em cada execução |
+| SVM (RBF) | Calculadas em cada execução |
 
-O **Random Forest** apresentou o melhor equilíbrio geral, alcançando **F1-Score = 0,604** e **ROC-AUC = 0,965**, demonstrando alta capacidade de separar semanas regulares de semanas de pico a partir do histórico recente das unidades.
+As métricas anteriores foram produzidas antes da entrada do SMOTE-NC e não devem ser tratadas como resultados desta versão. A execução atualiza JSON e gráficos com os resultados medidos no conjunto de teste.
+
+### Executar e conferir
+
+Na raiz do projeto, instale as dependências e rode o classificador:
+
+```bash
+python -m pip install -r requirements.txt
+python ml/classificar_demanda.py
+```
+
+O primeiro comando verifica se os pacotes necessários podem ser instalados. O segundo treina e avalia os três modelos, grava o relatório e gera os gráficos em `resultados_classificacao/`. Para uma checagem rápida de sintaxe antes do treinamento:
+
+```bash
+python -m compileall -q ml
+```
+
+Para recriar somente os gráficos a partir do JSON já existente, sem treinar novamente:
+
+```bash
+python ml/classification_plots.py
+```
 
 ### Arquivos gerados (`resultados_classificacao/`)
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `metricas_classificacao.json` | Métricas completas de avaliação (F1-Score, precisão, recall, acurácia e ROC-AUC), matriz de confusão e importância das variáveis |
-| `01_comparacao_modelos.png` | Comparação das métricas de desempenho entre Regressão Logística, Random Forest e SVM |
-| `02_curvas_roc.png` | Curvas ROC e valores de AUC dos três modelos avaliados |
-| `03_matriz_confusao.png` | Matriz de confusão do modelo vencedor (Random Forest) no conjunto de teste |
-| `04_importancia_variaveis.png` | Ranking das variáveis mais relevantes para a previsão de alta demanda |
+| `metricas_classificacao.json` | Métricas, matriz de confusão, contagens antes/depois do SMOTE-NC e importâncias SHAP |
+| `graficos/01_comparacao_modelos.png` | Comparação das métricas de desempenho entre os três modelos |
+| `graficos/02_curvas_roc.png` | Curvas ROC e valores de AUC |
+| `graficos/03_matriz_confusao.png` | Matriz de confusão do modelo vencedor no teste |
+| `graficos/04_importancia_variaveis.png` | Ranking de impactos médios absolutos SHAP |
+| `graficos/05_shap_importancia.png` | Distribuição das contribuições SHAP por variável e amostra do teste |
 
 ## Conversão dos dados tratados para Parquet
 

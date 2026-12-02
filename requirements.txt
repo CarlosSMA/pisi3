@@ -3,3 +3,5 @@ dash==4.4.1
 plotly==7.1.0
 scikit-learn==1.8.0
 matplotlib==3.10.8
+imbalanced-learn>=0.12.4
+shap>=0.46.0
