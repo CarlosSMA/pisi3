@@ -2,15 +2,16 @@ import dash
 from dash import Input, Output, dcc, html
 
 if __package__:
+    from . import classificacao_dashboard
     from . import clinical_dashboard
     from . import clustering_dashboard
     from . import demographic_dashboard
-    from . import fairness_dashboard
     from . import fairness_dashboard
     from . import general_overview
     from . import map_dashboard
     from . import severity_dashboard
 else:
+    import classificacao_dashboard
     import clinical_dashboard
     import clustering_dashboard
     import demographic_dashboard
@@ -107,6 +108,12 @@ app.layout = html.Div(
                     style=TAB_STYLE,
                     selected_style=TAB_SELECTED_STYLE,
                 ),
+                dcc.Tab(
+                    label="Classificação",
+                    value="tab-classificacao",
+                    style=TAB_STYLE,
+                    selected_style=TAB_SELECTED_STYLE,
+                ),
             ],
         ),
         html.Div(id="dashboard-content", style={"padding": "25px"}),
@@ -127,6 +134,7 @@ def render_dashboard(tab):
         "tab-geoespacial": map_dashboard.app.layout,
         "tab-justica": fairness_dashboard.app.layout,
         "tab-clusterizacao": clustering_dashboard.app.layout,
+        "tab-classificacao": classificacao_dashboard.app.layout,
     }
     return dashboards[tab]
 
@@ -256,6 +264,20 @@ def update_fairness(tab):
 )
 def update_clustering(tab):
     return clustering_dashboard.atualizar_dashboard()
+
+
+@app.callback(
+    Output("classif-aviso", "children"),
+    Output("classif-kpis", "children"),
+    Output("grafico-classif-comparacao", "figure"),
+    Output("grafico-classif-roc", "figure"),
+    Output("grafico-classif-confusao", "figure"),
+    Output("grafico-classif-importancia", "figure"),
+    Output("tabela-comparacao-classificacao", "data"),
+    Input("dashboard-tabs", "value"),
+)
+def update_classification(tab):
+    return classificacao_dashboard.atualizar_dashboard()
 
 
 if __name__ == "__main__":
