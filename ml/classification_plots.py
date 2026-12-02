@@ -34,6 +34,8 @@ NOMES_FEATURES = {
     "prop_dengue": "Proporção de Dengue",
     "semana": "Semana epidemiológica",
     "mes": "Mês do ano",
+    "unidade_saude": "Unidade de saúde (CNES)",
+    "ano": "Ano epidemiológico",
 }
 
 
@@ -148,6 +150,9 @@ def grafico_matriz_confusao(relatorio: dict[str, Any], destino: Path) -> Path:
     classes = ["Demanda Normal (0)", "Alta Demanda (1)"]
     totais_linha = matriz.sum(axis=1, keepdims=True)
     percentuais = np.divide(matriz, totais_linha, out=np.zeros_like(matriz, dtype=float), where=totais_linha > 0) * 100
+
+    mapa_azul = LinearSegmentedColormap.from_list("paleta_azul", [SUPERFICIE, CORES[0]])
+    from matplotlib.colors import LinearSegmentedColormap
 
     mapa_azul = LinearSegmentedColormap.from_list("paleta_azul", [SUPERFICIE, CORES[0]])
     figura, eixo = plt.subplots(figsize=(7.5, 6))
