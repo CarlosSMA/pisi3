@@ -24,6 +24,8 @@ A aplicação utiliza dados públicos de saúde epidemiológica do Recife sobre 
 
 ***Clusterização (clustering_dashboard.py):** Avaliação do agrupamento das unidades de saúde: cotovelo, silhueta e estabilidade por k, silhueta de cada unidade, variância da PCA, clusters do K-Means e do HDBSCAN em PC1 × PC2, escolha do filtro de ruído e comparação dos algoritmos. Lê os arquivos de `resultados_clusterizacao/` (gerados por `python ml/clusterizar.py`).*
 
+***Classificação (classificacao_dashboard.py):** Avaliação da previsão de semanas com alta demanda por unidade de saúde: comparação de métricas entre modelos, curvas ROC, matriz de confusão do modelo vencedor e importância das variáveis. Lê os arquivos de `resultados_classificacao/` (gerados por `python ml/classificar_demanda.py`).*
+
 ## 📁 Modo de uso
 
 **1. Clonar o repositório**
@@ -93,6 +95,14 @@ python ml/clusterizar.py
 | `--saida CAMINHO` | `resultados_clusterizacao` | Pasta para CSVs, JSON e gráficos. |
 | `--min-notificacoes N` | `30` | Mínimo de notificações para uma unidade ser agrupada. |
 | `--anos ANO [ANO ...]` | todos | Anos considerados, ex.: `--anos 2023 2024 2025`. |
+
+Para executar a classificação de semanas com alta demanda (detalhada abaixo):
+
+```bash
+python ml/classificar_demanda.py
+```
+
+O script lê os dados tratados em `data/dados_tratados` e salva o JSON de métricas e os quatro gráficos diagnósticos em `resultados_classificacao/`.
 
 ## 🩹 Qualidade dos dados: códigos das unidades de saúde
 
@@ -290,6 +300,40 @@ atípicas, e os perfis completos ficam em `metricas_clusterizacao.json`.
 | `perfil_unidades.csv` | Variáveis, rótulos K-Means/HDBSCAN, probabilidade HDBSCAN, silhueta do K-Means (`silhueta_kmeans`) e coordenadas PCA e t-SNE por unidade. As atípicas têm `cluster_hdbscan = −1` e `cluster_kmeans = −1`, PC1/PC2 apenas projetados (a PCA é ajustada sem elas) e nenhuma coordenada t-SNE |
 | `metricas_clusterizacao.json` | Relatório completo: variáveis, pré-processamento, buscas de parâmetros, comparações e perfis dos clusters |
 | `graficos/*.png` | Gráficos numerados na ordem da análise |
+
+## 🎯 Classificação de semanas com alta demanda
+
+Código: `ml/classificar_demanda.py` (pipeline e modelagem) e `ml/classification_plots.py` (gráficos).
+
+### O que é previsto
+
+O objetivo é prever se cada unidade de saúde (código CNES) terá **alta demanda de notificações** na semana seguinte.
+
+- **Definição de alta demanda:** Mais de 6 notificações na semana, valor correspondente ao quantil 0,75 do conjunto de treino (os 25% casos mais altos).
+- **Variáveis e preparação:** Agregação semanal por unidade de saúde utilizando o histórico recente (*lags* e médias móveis das semanas anteriores) e balanceamento de classes no treino.
+- **Divisão treino/teste:** Corte temporal respeitando a ordem cronológica (**80% mais antigos para treino** e **20% mais recentes para teste**), evitando vazamento de dados futuros.
+
+### Modelos e resultados (conjunto de teste)
+
+Foram treinados e comparados três algoritmos supervisionados:
+
+| Modelo | F1-Score | ROC-AUC |
+| --- | --- | --- |
+| **Random Forest (vencedor)** | **0,604** | **0,965** |
+| Regressão Logística | — | 0,962 |
+| SVM (RBF) | — | 0,947 |
+
+O **Random Forest** apresentou o melhor equilíbrio geral, alcançando **F1-Score = 0,604** e **ROC-AUC = 0,965**, demonstrando alta capacidade de separar semanas regulares de semanas de pico a partir do histórico recente das unidades.
+
+### Arquivos gerados (`resultados_classificacao/`)
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `metricas_classificacao.json` | Métricas completas de avaliação (F1-Score, precisão, recall, acurácia e ROC-AUC), matriz de confusão e importância das variáveis |
+| `01_comparacao_modelos.png` | Comparação das métricas de desempenho entre Regressão Logística, Random Forest e SVM |
+| `02_curvas_roc.png` | Curvas ROC e valores de AUC dos três modelos avaliados |
+| `03_matriz_confusao.png` | Matriz de confusão do modelo vencedor (Random Forest) no conjunto de teste |
+| `04_importancia_variaveis.png` | Ranking das variáveis mais relevantes para a previsão de alta demanda |
 
 ## Conversão dos dados tratados para Parquet
 
