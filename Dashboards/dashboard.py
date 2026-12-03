@@ -151,7 +151,11 @@ def render_dashboard(tab):
     Input("filtro-municipio", "value"),
 )
 def update_general(anos, doencas, municipios):
-    return general_overview.atualizar_dashboard(anos, doencas, municipios)
+    return general_overview.panorama_geral.atualizar_dashboard(
+        anos,
+        doencas,
+        municipios,
+    )
 
 
 @app.callback(

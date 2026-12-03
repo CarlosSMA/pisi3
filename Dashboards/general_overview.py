@@ -1,235 +1,344 @@
+"""Dashboard do panorama geral das arboviroses."""
+
 if __package__:
     from .tratamento_dados import carregar_dados_tratados
 else:
     from tratamento_dados import carregar_dados_tratados
-
 
 import dash
 from dash import dcc, html, Input, Output
 import pandas as pd
 import plotly.express as px
 
-df = carregar_dados_tratados()
 
-app = dash.Dash(__name__)
-app.title = "Panorama Geral das Arboviroses"
+class PanoramaGeralDashboard:
+    def __init__(self) -> None:
+        self.df = carregar_dados_tratados()
+        self.app = dash.Dash(__name__)
+        self.app.title = "Panorama Geral das Arboviroses"
+        self.card_style = self._criar_estilo_card()
+        self.filter_style = self._criar_estilo_filtro()
+        self.app.layout = self.criar_layout()
+        self._registrar_callbacks()
 
-opcoes_anos = [{'label': str(ano), 'value': ano}
-               for ano in sorted(df['ano'].unique())]
-opcoes_doencas = [{'label': d, 'value': d}
-                  for d in sorted(df['doenca'].unique())]
-opcoes_municipios = [{'label': m, 'value': m}
-                     for m in sorted(df['municipio'].unique())]
+    def _criar_estilo_card(self) -> dict:
+        return {
+            "backgroundColor": "#ffffff",
+            "borderRadius": "10px",
+            "padding": "18px",
+            "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
+            "textAlign": "center",
+            "flex": "1",
+            "margin": "8px",
+        }
 
-# Estilos Visuais CSS
-card_style = {
-    'backgroundColor': '#ffffff',
-    'borderRadius': '10px',
-    'padding': '18px',
-    'boxShadow': '0 2px 8px rgba(0,0,0,0.08)',
-    'textAlign': 'center',
-    'flex': '1',
-    'margin': '8px'
-}
+    def _criar_estilo_filtro(self) -> dict:
+        return {
+            "backgroundColor": "#ffffff",
+            "borderRadius": "10px",
+            "padding": "15px",
+            "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
+            "marginBottom": "20px",
+        }
 
-filter_style = {
-    'backgroundColor': '#ffffff',
-    'borderRadius': '10px',
-    'padding': '15px',
-    'boxShadow': '0 2px 8px rgba(0,0,0,0.08)',
-    'marginBottom': '20px'
-}
+    def _criar_opcoes(self, coluna: str) -> list[dict]:
+        return [
+            {"label": str(valor), "value": valor}
+            for valor in sorted(self.df[coluna].unique())
+        ]
 
-app.layout = html.Div(style={'backgroundColor': '#f4f6f9', 'fontFamily': 'Segoe UI, sans-serif', 'padding': '25px'}, children=[
-
-    # Cabeçalho do Dashboard
-    html.Div(children=[
-        html.H1("🦟 Panorama Geral das Arboviroses", style={
-                'color': '#1e293b', 'marginBottom': '5px'}),
-        html.H4("Pergunta Principal: Como os casos evoluíram ao longo do período?", style={
-                'color': '#64748b', 'fontWeight': 'normal', 'marginTop': '0px'})
-    ], style={'marginBottom': '20px'}),
-
-    # Painel de Filtros (Ano, Doença e Município)
-    html.Div(style=filter_style, children=[
-        html.H5("🔍 Filtros de Análise", style={
-                'marginBottom': '12px', 'color': '#334155'}),
-        html.Div(style={'display': 'flex', 'gap': '20px', 'flexWrap': 'wrap'}, children=[
-
-            html.Div(style={'flex': '1', 'minWidth': '200px'}, children=[
-                html.Label("Ano:", style={
-                           'fontWeight': 'bold', 'color': '#475569'}),
+    def _criar_filtro(self, rotulo: str, id_filtro: str, opcoes: list[dict]):
+        return html.Div(
+            style={"flex": "1", "minWidth": "200px"},
+            children=[
+                html.Label(
+                    rotulo,
+                    style={"fontWeight": "bold", "color": "#475569"},
+                ),
                 dcc.Dropdown(
-                    id='filtro-ano',
-                    options=opcoes_anos,
-                    value=[op['value'] for op in opcoes_anos],
+                    id=id_filtro,
+                    options=opcoes,
+                    value=[opcao["value"] for opcao in opcoes],
                     multi=True,
-                    placeholder="Selecione o(s) ano(s)"
+                    placeholder=f"Selecione {rotulo.lower().replace(':', '')}",
+                ),
+            ],
+        )
+
+    def criar_layout(self):
+        opcoes_anos = self._criar_opcoes("ano")
+        opcoes_doencas = self._criar_opcoes("doenca")
+        opcoes_municipios = self._criar_opcoes("municipio")
+
+        return html.Div(
+            style={
+                "backgroundColor": "#f4f6f9",
+                "fontFamily": "Segoe UI, sans-serif",
+                "padding": "25px",
+            },
+            children=[
+                html.Div(
+                    children=[
+                        html.H1(
+                            "Panorama Geral das Arboviroses",
+                            style={"color": "#1e293b", "marginBottom": "5px"},
+                        ),
+                        html.H4(
+                            "Pergunta Principal: Como os casos evoluíram ao longo do período?",
+                            style={
+                                "color": "#64748b",
+                                "fontWeight": "normal",
+                                "marginTop": "0px",
+                            },
+                        ),
+                    ],
+                    style={"marginBottom": "20px"},
+                ),
+                html.Div(
+                    style=self.filter_style,
+                    children=[
+                        html.H5(
+                            "Filtros de Análise",
+                            style={"marginBottom": "12px", "color": "#334155"},
+                        ),
+                        html.Div(
+                            style={"display": "flex", "gap": "20px", "flexWrap": "wrap"},
+                            children=[
+                                self._criar_filtro("Ano:", "filtro-ano", opcoes_anos),
+                                self._criar_filtro("Doença:", "filtro-doenca", opcoes_doencas),
+                                self._criar_filtro(
+                                    "Município:",
+                                    "filtro-municipio",
+                                    opcoes_municipios,
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                html.Div(
+                    style={
+                        "display": "flex",
+                        "justifyContent": "space-between",
+                        "flexWrap": "wrap",
+                        "margin": "-8px",
+                    },
+                    children=[
+                        self._criar_card("Total de Casos", "card-total-casos"),
+                        self._criar_card(
+                            "Doença Predominante",
+                            "card-doenca-predominante",
+                        ),
+                        self._criar_card("Ano de Maior Ocorrência", "card-ano-pico"),
+                        self._criar_card(
+                            "Semana Epidemiológica de Pico",
+                            "card-semana-pico",
+                        ),
+                    ],
+                ),
+                html.Br(),
+                html.Div(
+                    style={"display": "flex", "gap": "20px", "flexWrap": "wrap"},
+                    children=[
+                        self._criar_painel_grafico("grafico-linha-semana"),
+                        self._criar_painel_grafico("grafico-barra-ano"),
+                    ],
+                ),
+            ],
+        )
+
+    def _criar_card(self, titulo: str, id_card: str):
+        return html.Div(
+            style=self.card_style,
+            children=[
+                html.P(
+                    titulo,
+                    style={
+                        "color": "#64748b",
+                        "fontSize": "14px",
+                        "margin": "0",
+                    },
+                ),
+                html.H2(
+                    id=id_card,
+                    style={"color": "#0f172a", "margin": "8px 0 0 0"},
+                ),
+            ],
+        )
+
+    def _criar_painel_grafico(self, id_grafico: str):
+        return html.Div(
+            style={
+                "flex": "1",
+                "minWidth": "450px",
+                "backgroundColor": "#ffffff",
+                "padding": "15px",
+                "borderRadius": "10px",
+                "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
+            },
+            children=[dcc.Graph(id=id_grafico)],
+        )
+
+    def _registrar_callbacks(self) -> None:
+        @self.app.callback(
+            [
+                Output("card-total-casos", "children"),
+                Output("card-doenca-predominante", "children"),
+                Output("card-ano-pico", "children"),
+                Output("card-semana-pico", "children"),
+                Output("grafico-linha-semana", "figure"),
+                Output("grafico-barra-ano", "figure"),
+            ],
+            [
+                Input("filtro-ano", "value"),
+                Input("filtro-doenca", "value"),
+                Input("filtro-municipio", "value"),
+            ],
+        )
+        def atualizar_dashboard(anos, doencas, municipios):
+            return self.atualizar_dashboard(anos, doencas, municipios)
+
+    def _criar_figure_vazia(self, titulo: str):
+        return px.line(title=titulo)
+
+    def _resultado_sem_selecao(self):
+        figura = self._criar_figure_vazia(
+            "Selecione opções nos filtros para visualizar a análise."
+        )
+        return "0", "-", "-", "-", figura, figura
+
+    def _resultado_sem_registros(self):
+        figura = self._criar_figure_vazia(
+            "Nenhum registro encontrado com os filtros aplicados."
+        )
+        return "0", "-", "-", "-", figura, figura
+
+    def _filtrar_dados(self, anos, doencas, municipios) -> pd.DataFrame:
+        return self.df[
+            self.df["ano"].isin(anos)
+            & self.df["doenca"].isin(doencas)
+            & self.df["municipio"].isin(municipios)
+        ]
+
+    def _calcular_kpis(self, dados: pd.DataFrame) -> tuple:
+        total_casos = dados["casos"].sum()
+        doenca_predominante = dados.groupby("doenca")["casos"].sum().idxmax()
+        ano_pico = dados.groupby("ano")["casos"].sum().idxmax()
+        contagem_semanal = dados.groupby("semana_epidemiologica")["casos"].sum()
+        semana_pico = (
+            int(contagem_semanal.idxmax())
+            if not contagem_semanal.empty
+            else None
+        )
+        return total_casos, doenca_predominante, ano_pico, semana_pico
+
+    def _criar_figura_linha(
+        self,
+        dados: pd.DataFrame,
+        doencas,
+    ):
+        serie = dados.dropna(subset=["inicio_semana_notificacao"])
+        df_semana = serie.groupby(
+            ["inicio_semana_notificacao", "doenca"]
+        )["casos"].sum().reset_index()
+
+        if not df_semana.empty:
+            semanas = pd.date_range(
+                df_semana["inicio_semana_notificacao"].min(),
+                df_semana["inicio_semana_notificacao"].max(),
+                freq="W-SUN",
+            )
+            grade = pd.MultiIndex.from_product(
+                [semanas, doencas],
+                names=["inicio_semana_notificacao", "doenca"],
+            )
+            df_semana = (
+                df_semana.set_index(
+                    ["inicio_semana_notificacao", "doenca"]
                 )
-            ]),
+                .reindex(grade)
+                .reset_index()
+            )
 
-            html.Div(style={'flex': '1', 'minWidth': '200px'}, children=[
-                html.Label("Doença:", style={
-                           'fontWeight': 'bold', 'color': '#475569'}),
-                dcc.Dropdown(
-                    id='filtro-doenca',
-                    options=opcoes_doencas,
-                    value=[op['value'] for op in opcoes_doencas],
-                    multi=True,
-                    placeholder="Selecione a(s) doença(s)"
-                )
-            ]),
+        figura = px.line(
+            df_semana,
+            x="inicio_semana_notificacao",
+            y="casos",
+            color="doenca",
+            markers=True,
+            title="<b>Evolução Semanal dos Casos por Doença</b>",
+            labels={
+                "inicio_semana_notificacao": "Início da semana de notificação",
+                "casos": "Total de Casos",
+                "doenca": "Doença",
+            },
+            color_discrete_map={
+                "Dengue": "#cd73b8",
+                "Chikungunya": "#9648BA",
+                "Zika": "#b96433",
+            },
+        )
+        figura.update_layout(
+            template="plotly_white",
+            margin=dict(l=20, r=20, t=50, b=20),
+            xaxis=dict(type="date"),
+        )
+        return figura
 
-            html.Div(style={'flex': '1', 'minWidth': '200px'}, children=[
-                html.Label("Município:", style={
-                           'fontWeight': 'bold', 'color': '#475569'}),
-                dcc.Dropdown(
-                    id='filtro-municipio',
-                    options=opcoes_municipios,
-                    value=[op['value'] for op in opcoes_municipios],
-                    multi=True,
-                    placeholder="Selecione o(s) município(s)"
-                )
-            ])
-        ])
-    ]),
+    def _criar_figura_barras(self, dados: pd.DataFrame):
+        df_ano = dados.groupby(["ano", "doenca"])["casos"].sum().reset_index()
+        figura = px.bar(
+            df_ano,
+            x="ano",
+            y="casos",
+            color="doenca",
+            barmode="group",
+            title="<b>Comparativo Anual por Doença</b>",
+            labels={"ano": "Ano", "casos": "Total de Casos", "doenca": "Doença"},
+            color_discrete_map={
+                "Dengue": "#cd73b8",
+                "Chikungunya": "#9648BA",
+                "Zika": "#b96433",
+            },
+        )
+        figura.update_layout(
+            template="plotly_white",
+            margin=dict(l=20, r=20, t=50, b=20),
+            xaxis=dict(type="category"),
+        )
+        return figura
 
-    # Cards / KPIs Indicadores
-    html.Div(style={'display': 'flex', 'justifyContent': 'space-between', 'flexWrap': 'wrap', 'margin': '-8px'}, children=[
-        html.Div(style=card_style, children=[
-            html.P("Total de Casos", style={
-                   'color': '#64748b', 'fontSize': '14px', 'margin': '0'}),
-            html.H2(id='card-total-casos',
-                    style={'color': '#0f172a', 'margin': '8px 0 0 0'})
-        ]),
-        html.Div(style=card_style, children=[
-            html.P("Doença Predominante", style={
-                   'color': '#64748b', 'fontSize': '14px', 'margin': '0'}),
-            html.H2(id='card-doenca-predominante',
-                    style={'color': "#000000", 'margin': '8px 0 0 0'})
-        ]),
-        html.Div(style=card_style, children=[
-            html.P("Ano de Maior Ocorrência", style={
-                   'color': '#64748b', 'fontSize': '14px', 'margin': '0'}),
-            html.H2(id='card-ano-pico',
-                    style={'color': '#000000', 'margin': '8px 0 0 0'})
-        ]),
-        html.Div(style=card_style, children=[
-            html.P("Semana Epidemiológica de Pico", style={
-                   'color': '#64748b', 'fontSize': '14px', 'margin': '0'}),
-            html.H2(id='card-semana-pico',
-                    style={'color': "#000000", 'margin': '8px 0 0 0'})
-        ])
-    ]),
+    def _formatar_total(self, total_casos) -> str:
+        return f"{total_casos:,}".replace(",", ".")
 
-    html.Br(),
+    def atualizar_dashboard(self, anos, doencas, municipios):
+        if not anos or not doencas or not municipios:
+            return self._resultado_sem_selecao()
 
-    # Área de Gráficos
-    html.Div(style={'display': 'flex', 'gap': '20px', 'flexWrap': 'wrap'}, children=[
+        dados = self._filtrar_dados(anos, doencas, municipios)
+        if dados.empty:
+            return self._resultado_sem_registros()
 
-        # Gráfico 1: Linhas por Semana Epidemiológica
-        html.Div(style={'flex': '1', 'minWidth': '450px', 'backgroundColor': '#ffffff', 'padding': '15px', 'borderRadius': '10px', 'boxShadow': '0 2px 8px rgba(0,0,0,0.08)'}, children=[
-            dcc.Graph(id='grafico-linha-semana')
-        ]),
+        total, doenca, ano, semana = self._calcular_kpis(dados)
+        figura_linha = self._criar_figura_linha(dados, doencas)
+        figura_barras = self._criar_figura_barras(dados)
 
-        # Gráfico 2: Comparativo de Doenças por Ano
-        html.Div(style={'flex': '1', 'minWidth': '450px', 'backgroundColor': '#ffffff', 'padding': '15px', 'borderRadius': '10px', 'boxShadow': '0 2px 8px rgba(0,0,0,0.08)'}, children=[
-            dcc.Graph(id='grafico-barra-ano')
-        ])
-    ])
-])
+        return (
+            self._formatar_total(total),
+            str(doenca),
+            str(ano),
+            f"Semana {semana}" if semana is not None else "Não informado",
+            figura_linha,
+            figura_barras,
+        )
 
 
-@app.callback(
-    [
-        Output('card-total-casos', 'children'),
-        Output('card-doenca-predominante', 'children'),
-        Output('card-ano-pico', 'children'),
-        Output('card-semana-pico', 'children'),
-        Output('grafico-linha-semana', 'figure'),
-        Output('grafico-barra-ano', 'figure')
-    ],
-    [
-        Input('filtro-ano', 'value'),
-        Input('filtro-doenca', 'value'),
-        Input('filtro-municipio', 'value')
-    ]
-)
+panorama_geral = PanoramaGeralDashboard()
+app = panorama_geral.app
+
+
 def atualizar_dashboard(anos, doencas, municipios):
-    if not anos or not doencas or not municipios:
-        fig_vazia = px.line(
-            title="Selecione opções nos filtros para visualizar a análise.")
-        return "0", "-", "-", "-", fig_vazia, fig_vazia
-
-    df_filtrado = df[
-        (df['ano'].isin(anos)) &
-        (df['doenca'].isin(doencas)) &
-        (df['municipio'].isin(municipios))
-    ]
-
-    if df_filtrado.empty:
-        fig_vazia = px.line(
-            title="Nenhum registro encontrado com os filtros aplicados.")
-        return "0", "-", "-", "-", fig_vazia, fig_vazia
-
-    total_casos = df_filtrado['casos'].sum()
-    doenca_predominante = df_filtrado.groupby('doenca')['casos'].sum().idxmax()
-    ano_pico = df_filtrado.groupby('ano')['casos'].sum().idxmax()
-    contagem_semanal = df_filtrado.groupby(
-        'semana_epidemiologica')['casos'].sum()
-    semana_pico = int(contagem_semanal.idxmax()
-                      ) if not contagem_semanal.empty else None
-
-    serie = df_filtrado.dropna(subset=['inicio_semana_notificacao'])
-    df_semana = serie.groupby(['inicio_semana_notificacao', 'doenca'])[
-        'casos'].sum().reset_index()
-    if not df_semana.empty:
-        semanas = pd.date_range(df_semana['inicio_semana_notificacao'].min(),
-                                df_semana['inicio_semana_notificacao'].max(), freq='W-SUN')
-        grade = pd.MultiIndex.from_product([semanas, doencas],
-                                           names=['inicio_semana_notificacao', 'doenca'])
-        df_semana = df_semana.set_index(
-            ['inicio_semana_notificacao', 'doenca']).reindex(grade).reset_index()
-    fig_linha = px.line(
-        df_semana,
-        x='inicio_semana_notificacao',
-        y='casos',
-        color='doenca',
-        markers=True,
-        title="<b>Evolução Semanal dos Casos por Doença</b>",
-        labels={'inicio_semana_notificacao': 'Início da semana de notificação',
-                'casos': 'Total de Casos', 'doenca': 'Doença'},
-        color_discrete_map={'Dengue': '#cd73b8',
-                            'Chikungunya': '#9648BA', 'Zika': '#b96433'}
-    )
-    fig_linha.update_layout(
-        template="plotly_white",
-        margin=dict(l=20, r=20, t=50, b=20),
-        xaxis=dict(type='date')
-    )
-
-    df_ano = df_filtrado.groupby(['ano', 'doenca'])[
-        'casos'].sum().reset_index()
-    fig_barra = px.bar(
-        df_ano,
-        x='ano',
-        y='casos',
-        color='doenca',
-        barmode='group',
-        title="<b>Comparativo Anual por Doença</b>",
-        labels={'ano': 'Ano', 'casos': 'Total de Casos', 'doenca': 'Doença'},
-        color_discrete_map={'Dengue': '#cd73b8',
-                            'Chikungunya': '#9648BA', 'Zika': '#b96433'}
-    )
-    fig_barra.update_layout(
-        template="plotly_white",
-        margin=dict(l=20, r=20, t=50, b=20),
-        xaxis=dict(type='category')
-    )
-
-    total_formatado = f"{total_casos:,}".replace(",", ".")
-    return total_formatado, str(doenca_predominante), str(ano_pico), (f"Semana {semana_pico}" if semana_pico is not None else "Não informado"), fig_linha, fig_barra
+    return panorama_geral.atualizar_dashboard(anos, doencas, municipios)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=False, port=8050)
