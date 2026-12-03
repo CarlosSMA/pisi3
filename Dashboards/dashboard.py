@@ -214,7 +214,7 @@ def update_severity(anos, doencas, municipios):
     Input("filtro-municipio", "value"),
 )
 def update_demographic(selected_years, selected_diseases, selected_municipalities):
-    return demographic_dashboard.atualizar_dashboard(
+    return demographic_dashboard.dashboard_demografico.atualizar_dashboard(
         selected_years, selected_diseases, selected_municipalities
     )
 
