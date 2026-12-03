@@ -151,7 +151,11 @@ def render_dashboard(tab):
     Input("filtro-municipio", "value"),
 )
 def update_general(anos, doencas, municipios):
-    return general_overview.atualizar_dashboard(anos, doencas, municipios)
+    return general_overview.panorama_geral.atualizar_dashboard(
+        anos,
+        doencas,
+        municipios,
+    )
 
 
 @app.callback(
@@ -176,7 +180,7 @@ def update_general(anos, doencas, municipios):
     Input("filtro-semana", "value"),
 )
 def update_clinical(selected_years, selected_diseases, selected_statuses, week_range):
-    return clinical_dashboard.atualizar_dashboard(
+    return clinical_dashboard.dashboard_clinico.atualizar_dashboard(
         selected_years, selected_diseases, selected_statuses, week_range
     )
 
@@ -193,7 +197,9 @@ def update_clinical(selected_years, selected_diseases, selected_statuses, week_r
     Input("filtro-municipio", "value"),
 )
 def update_severity(anos, doencas, municipios):
-    return severity_dashboard.atualizar_dashboard(anos, doencas, municipios)
+    return severity_dashboard.dashboard_gravidade.atualizar_dashboard(
+        anos, doencas, municipios
+    )
 
 
 @app.callback(
@@ -210,7 +216,7 @@ def update_severity(anos, doencas, municipios):
     Input("filtro-municipio", "value"),
 )
 def update_demographic(selected_years, selected_diseases, selected_municipalities):
-    return demographic_dashboard.atualizar_dashboard(
+    return demographic_dashboard.dashboard_demografico.atualizar_dashboard(
         selected_years, selected_diseases, selected_municipalities
     )
 
@@ -228,7 +234,7 @@ def update_demographic(selected_years, selected_diseases, selected_municipalitie
     Input("filtro-municipio", "value"),
 )
 def update_map(perspectiva, anos, doencas, municipios):
-    return map_dashboard.atualizar_dashboard(
+    return map_dashboard.dashboard_geoespacial.atualizar_dashboard(
         perspectiva, anos, doencas, municipios
     )
 
