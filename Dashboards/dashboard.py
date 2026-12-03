@@ -180,7 +180,7 @@ def update_general(anos, doencas, municipios):
     Input("filtro-semana", "value"),
 )
 def update_clinical(selected_years, selected_diseases, selected_statuses, week_range):
-    return clinical_dashboard.atualizar_dashboard(
+    return clinical_dashboard.dashboard_clinico.atualizar_dashboard(
         selected_years, selected_diseases, selected_statuses, week_range
     )
 
