@@ -234,7 +234,7 @@ def update_demographic(selected_years, selected_diseases, selected_municipalitie
     Input("filtro-municipio", "value"),
 )
 def update_map(perspectiva, anos, doencas, municipios):
-    return map_dashboard.atualizar_dashboard(
+    return map_dashboard.dashboard_geoespacial.atualizar_dashboard(
         perspectiva, anos, doencas, municipios
     )
 
