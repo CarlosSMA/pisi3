@@ -197,7 +197,9 @@ def update_clinical(selected_years, selected_diseases, selected_statuses, week_r
     Input("filtro-municipio", "value"),
 )
 def update_severity(anos, doencas, municipios):
-    return severity_dashboard.atualizar_dashboard(anos, doencas, municipios)
+    return severity_dashboard.dashboard_gravidade.atualizar_dashboard(
+        anos, doencas, municipios
+    )
 
 
 @app.callback(
